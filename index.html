@@ -1279,7 +1279,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.5 · 2026-12-05';
+        const APP_VERSION = 'v2.6 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1496,8 +1496,25 @@
 
         // Inbox file written by MacroDroid: records "SENDER|||WHEN|||MESSAGE#END#"
         // Also tolerant: one SMS per line, or blank-line separated, when no #END# markers exist.
+        const xmlUnescape = (s) => (s || '').replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d)).replace(/&#x([0-9a-f]+);/gi, (m, x) => String.fromCharCode(parseInt(x, 16)))
+            .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        // "SMS Backup & Restore" XML backup: <sms address="..." date="ms" type="1" body="..." .../>
+        const splitSmsBackupXml = (src) => {
+            const out = [];
+            const re = /<sms\s([^>]*?)\/?>/g; let m;
+            while ((m = re.exec(src))) {
+                const at = {}; const ar = /(\w+)="([^"]*)"/g; let a;
+                while ((a = ar.exec(m[1]))) at[a[1]] = xmlUnescape(a[2]);
+                if (at.type && at.type !== '1') continue; // only received messages
+                const ts = parseInt(at.date) || 0;
+                const d = ts ? new Date(ts) : null;
+                out.push({ sender: at.address || at.contact_name || '', when: d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : '', message: at.body || '', raw: at.body || '', ts });
+            }
+            return out;
+        };
         const splitInbox = (text) => {
             const src = (text || '').replace(/\r/g, '');
+            if (/<sms\s/.test(src)) return splitSmsBackupXml(src);
             let chunks;
             if (src.includes('#END#')) chunks = src.split('#END#');
             else if (src.includes('|||')) chunks = src.split(/\n(?=[^\n]*\|\|\|)/);
@@ -2482,7 +2499,7 @@
                         if (r.status === 401) { token = await refreshDropboxToken(); r = await ls(token); }
                         if (r.ok) {
                             const j = await r.json();
-                            const files = (j.entries || []).filter(e => e['.tag'] === 'file' && e.size > 0 && e.size < 5000000).map(e => e.path_lower);
+                            const files = (j.entries || []).filter(e => e['.tag'] === 'file' && e.size > 0 && e.size < 20000000).map(e => e.path_lower);
                             if (files.length) paths = files;
                         }
                     } catch (e) { console.warn('list sms folder', e); }
@@ -2496,7 +2513,9 @@
                         if (!silent) flash('error', 'Δεν βρέθηκε το αρχείο SMS (' + smsPath + ') στο Dropbox', 4000);
                         return;
                     }
-                    const recs = splitInbox(text);
+                    // backups (with a timestamp) bring the whole history: keep only this month's messages
+                    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+                    const recs = splitInbox(text).filter(r => !r.ts || r.ts >= monthStart);
                     const items = [];
                     recs.forEach(r => { const it = smsToPending(r); if (!it.skip) items.push(it); });
                     const n = addPendingItems(items);
