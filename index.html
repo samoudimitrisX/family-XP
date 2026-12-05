@@ -1253,7 +1253,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.2 · 2026-12-05';
+        const APP_VERSION = 'v2.3 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -2326,7 +2326,8 @@
             const suggestFor = (merchant, card, type = 'expense', mcc = '') => {
                 const key = merchantKey(merchant);
                 const st = stateRef.current;
-                const cardInfo = card && st.cards ? st.cards[card] : null;
+                const DEFAULT_CARDS = { '2004': { person: 'family' }, '3234': { person: 'dimitris' } };
+                const cardInfo = card ? ((st.cards && st.cards[card]) || DEFAULT_CARDS[card] || null) : null;
                 let person = cardInfo?.person || 'family';
                 if (type === 'income') return { category: 'Άλλο', person, by: 'none' };
                 if (key) {
