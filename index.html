@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Οικονομικά">
+    <link rel="icon" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
-
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -1082,6 +1082,122 @@
                 font-size: 11px;
             }
         }
+
+        /* ===================== v2 ===================== */
+        .badge { display: inline-block; min-width: 20px; padding: 1px 7px; border-radius: 10px; background: #ff5252; color: #fff; font-size: 12px; font-weight: 800; margin-left: 6px; line-height: 18px; text-align: center; }
+        .badge.big { font-size: 14px; padding: 2px 10px; }
+        .menu-wrap { position: relative; }
+        .menu-drop { position: absolute; right: 0; top: calc(100% + 6px); background: #fff; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.25); padding: 6px; z-index: 300; min-width: 190px; display: flex; flex-direction: column; }
+        .menu-drop button { background: none; color: #333; text-align: left; padding: 10px 12px; margin: 0; box-shadow: none; font-size: 14px; border-radius: 8px; width: 100%; }
+        .menu-drop button:hover { background: #f0f2ff; }
+        .btn-soft { width: auto; background: #eef1ff; color: #4a56c9; box-shadow: none; padding: 9px 14px; font-size: 13px; margin: 0; border-radius: 10px; font-weight: 600; }
+        .btn-ok { width: auto; background: #2e9d5b; color: #fff; padding: 9px 16px; font-size: 14px; margin: 0; border-radius: 10px; font-weight: 700; }
+        .btn-no { width: auto; background: #f3f3f3; color: #c62828; box-shadow: none; padding: 9px 16px; font-size: 14px; margin: 0; border-radius: 10px; font-weight: 700; }
+        .btn-no.sm, .btn-ok.sm { padding: 5px 10px; font-size: 12px; }
+        .pending-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+        .pending-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pending-sub { font-size: 12px; color: #888; margin-bottom: 16px; }
+        .empty-state { text-align: center; padding: 36px 10px; color: #666; }
+        .empty-mini { color: #999; font-size: 13px; padding: 10px 0; }
+        .scan-busy { background: #fff8e1; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; font-weight: 600; color: #8d6e00; animation: pulse 1.2s infinite; }
+        @keyframes pulse { 50% { opacity: 0.55; } }
+        .pend-card { border: 2px solid #e8eafc; border-radius: 14px; padding: 14px; margin-bottom: 14px; background: #fcfcff; }
+        .pend-card.dup { border-color: #ffb74d; background: #fffaf2; }
+        .pend-card.inc { border-color: #a5d6a7; }
+        .pend-top { display: flex; justify-content: space-between; font-size: 12px; color: #777; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+        .pend-sug { color: #667eea; font-weight: 600; }
+        .pend-warn { background: #fff3e0; color: #a35a00; border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-bottom: 8px; }
+        .pend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+        .pend-grid .span2 { grid-column: span 2; }
+        .pend-grid label, .lbl { display: block; font-size: 11px; color: #888; margin: 4px 0 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .pend-grid input, .pend-grid select { margin-bottom: 0; padding: 10px 12px; font-size: 15px; }
+        .pend-people { margin: 10px 0 8px; }
+        .pend-row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .pend-note { flex: 1; min-width: 160px; margin-bottom: 0 !important; padding: 9px 12px !important; }
+        .variant-switch.mini { width: auto; margin: 0; }
+        .variant-switch.mini button { padding: 7px 12px; font-size: 13px; }
+        .pend-details { margin-top: 10px; font-size: 13px; }
+        .pend-details summary { cursor: pointer; color: #667eea; font-weight: 600; }
+        .pend-raw { background: #f5f5f7; border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: #444; }
+        .pend-img { max-width: 100%; max-height: 260px; border-radius: 10px; margin: 6px 0; display: block; }
+        .pend-btns { display: flex; gap: 10px; margin-top: 12px; }
+        .pend-btns .btn-ok { flex: 1; padding: 12px; }
+        .pend-btns .btn-no { flex: 0.5; padding: 12px; }
+        .dash-pending { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius: 14px; padding: 14px 18px; margin-bottom: 24px; cursor: pointer; font-weight: 700; color: #8a4b00; }
+        .budget-mini-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+        .budget-mini-row .budget-bar { grid-column: span 2; margin: 0; }
+        .list-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .list-filters select { margin-bottom: 0; padding: 9px 10px; font-size: 13px; }
+        .tx-sub { font-size: 11px; color: #999; margin-top: 2px; }
+        .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .sheet-head h2 { margin: 0; font-size: 20px; }
+        .sheet-head .x { width: auto; background: none; color: #999; font-size: 26px; box-shadow: none; padding: 0; margin: 0; }
+        .hint { font-size: 13px; color: #777; line-height: 1.5; margin: 6px 0 10px; }
+        .settings-sheet { border-radius: 16px; max-width: 680px; max-height: 88vh; overflow-y: auto; }
+        .set-tabs { display: grid !important; grid-template-columns: repeat(6, 1fr); margin-bottom: 14px; }
+        .set-tabs button { padding: 8px 6px; font-size: 13px; width: auto; }
+        .howto { background: #f6f8ff; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 13px; line-height: 1.6; }
+        .howto summary { cursor: pointer; font-weight: 700; color: #4a56c9; }
+        .howto ol { padding-left: 18px; margin-top: 8px; }
+        .howto code, .hint code { background: #e9ecff; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+        .test-res { background: #f5f5f7; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin: 6px 0; }
+        .rule-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; flex-wrap: wrap; }
+        .rule-row select { width: auto; margin: 0; padding: 6px 8px; font-size: 13px; }
+        .rule-k { font-weight: 700; flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rec-form { display: grid; grid-template-columns: 2fr 1fr 1.5fr 1.2fr 0.8fr auto; gap: 8px; margin-top: 12px; align-items: center; }
+        .rec-form input, .rec-form select { margin: 0; padding: 9px 10px; font-size: 13px; }
+        .chk input, .chk-line input { width: auto; margin: 0 6px 0 0; }
+        .chk-line { display: flex; align-items: center; font-size: 15px; margin: 8px 0; cursor: pointer; }
+        .bottom-nav { display: none; }
+        .more-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 1400; }
+        .more-sheet { position: absolute; left: 10px; right: 10px; bottom: 78px; background: #fff; border-radius: 16px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; box-shadow: 0 -8px 30px rgba(0,0,0,0.2); }
+        .more-sheet button { background: #f5f6ff; color: #333; box-shadow: none; margin: 0; padding: 14px 10px; font-size: 14px; border-radius: 12px; text-align: left; }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: row !important; align-items: center !important; }
+            h1 { font-size: 15px !important; text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .header-buttons { flex-wrap: nowrap !important; gap: 6px !important; }
+            .header-btn { padding: 7px 10px !important; }
+            .hb-pending, .hb-desk { display: none !important; }
+            .tabs { display: none !important; }
+            .fab, .fab-label { display: none !important; }
+            .main-content { padding-bottom: 96px !important; }
+            .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; background: #fff; box-shadow: 0 -4px 20px rgba(0,0,0,0.12); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; align-items: flex-end; }
+            .bottom-nav button { background: none; box-shadow: none; color: #888; margin: 0; padding: 4px 2px; width: 20%; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 10px; }
+            .bottom-nav button span { font-size: 20px; position: relative; line-height: 1.2; }
+            .bottom-nav button.on { color: #667eea; font-weight: 700; }
+            .bottom-nav .nav-add { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-size: 30px; transform: translateY(-14px); box-shadow: 0 8px 22px rgba(102,126,234,0.5); justify-content: center; padding: 0; }
+            .nav-badge { position: absolute; top: -6px; right: -14px; background: #ff5252; color: #fff; font-style: normal; font-size: 10px; font-weight: 800; border-radius: 9px; padding: 0 5px; line-height: 16px; }
+            .pend-grid { grid-template-columns: 1fr 1fr; }
+            .list-filters { grid-template-columns: 1fr 1fr 1fr; }
+            .rec-form { grid-template-columns: 1fr 1fr; }
+            .set-tabs { grid-template-columns: repeat(3, 1fr); }
+            .top-stats { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-bottom: 18px !important; }
+            .stat-card { padding: 14px !important; }
+            .stat-value { font-size: 24px !important; }
+            .stat-label { font-size: 11px !important; }
+            .stat-meta { font-size: 11px !important; flex-wrap: wrap; gap: 4px; }
+            .month-selector { display: none !important; }
+        }
+
+        /* dark theme (cards & inputs) */
+        body.dark-mode .main-content { background: linear-gradient(135deg, #12121f 0%, #181828 100%); }
+        body.dark-mode .card, body.dark-mode .chart-card, body.dark-mode .stat-card, body.dark-mode .insight-card, body.dark-mode .tabs, body.dark-mode .month-selector { background: #22223a; color: #ddd; box-shadow: none; }
+        body.dark-mode h2, body.dark-mode h3 { color: #eee; }
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #1b1b2e; color: #eee; border-color: #3a3a55; }
+        body.dark-mode table, body.dark-mode td, body.dark-mode th { color: #ddd; border-color: #33334d; }
+        body.dark-mode thead th { background: #2a2a44; }
+        body.dark-mode .pend-card { background: #1e1e33; border-color: #34345a; }
+        body.dark-mode .pend-card.dup { background: #2c2416; border-color: #a06a1d; }
+        body.dark-mode .pend-raw, body.dark-mode .test-res, body.dark-mode .howto { background: #1b1b2e; color: #ccc; }
+        body.dark-mode .bottom-nav, body.dark-mode .more-sheet, body.dark-mode .menu-drop, body.dark-mode .settings-sheet { background: #22223a; }
+        body.dark-mode .more-sheet button, body.dark-mode .btn-soft { background: #2d2d4a; color: #c9ceff; }
+        body.dark-mode .menu-drop button { color: #ddd; }
+        body.dark-mode .btn-no { background: #2d2d4a; }
+        body.dark-mode .stat-value, body.dark-mode .insight-value { color: #f0f0f0; }
+        body.dark-mode .quick-person.selected, body.dark-mode .quick-cat.selected { background: #667eea; color: #fff; border-color: #667eea; }
+
+        .menu-backdrop { position: fixed; inset: 0; z-index: 250; }
     </style>
 </head>
 <body>
@@ -1112,6 +1228,162 @@
 
         const COLORS = ['#667eea', '#4ECDC4', '#FFE66D', '#FF6B6B', '#95E1D3', '#F38181', '#FFB74D', '#A8E6CF', '#FF9999', '#99CCFF'];
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
+
+        // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
+        const APP_VERSION = 'v2 · 2026-12-04';
+        const SMS_BANKS = [
+            { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
+            { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
+            { id: 'alpha', name: 'Alpha Bank', re: /alpha/i },
+            { id: 'hellenic', name: 'Hellenic Bank', re: /hellenic/i },
+            { id: 'revolut', name: 'Revolut', re: /revolut/i }
+        ];
+
+        // Cyprus merchants -> category (checked before the generic keyword matcher)
+        const CY_MERCHANT_HINTS = {
+            'Σούπερμάρκετ': ['alphamega', 'lidl', 'sklavenitis', 'σκλαβενιτ', 'metro super', 'papantoniou', 'παπαντωνιου', 'athienitis', 'αθηαινιτ', 'carrefour', 'supermarket', 'super market', 'minimarket', 'mini market', 'kiosk market', 'smart market', 'philippou'],
+            'Βενζίνη': ['petrolina', 'eko ', 'esso', 'totalenergies', 'total ', 'shell', 'agip', 'staroil', 'fuel', 'petrol', 'gas station', 'πρατηρ'],
+            'Wolt': ['wolt', 'foody', 'bolt food', 'efood'],
+            'Φούρνος': ['bakery', 'φουρν', 'zorbas', 'ζορμπας', 'artopoiia', 'αρτοποι'],
+            'Φάρμακα': ['pharm', 'φαρμακ'],
+            'Κινητό': ['cyta', 'epic', 'primetel', 'cablenet'],
+            'Ρεύμα': ['eac', 'αηκ', 'electricity authority'],
+            'Νερό': ['water board', 'συμβουλιο υδατοπρομηθ', 'υδατοπρομ'],
+            'Netflix': ['netflix', 'spotify', 'disney', 'apple.com/bill', 'youtube premium'],
+            'Ταξίδια': ['ryanair', 'aegean', 'wizz', 'booking.com', 'airbnb', 'hermes airport', 'easyjet', 'hotel'],
+            'Έξοδος': ['costa coffee', 'starbucks', 'coffee island', 'cafe', 'caffe', 'restaurant', 'taverna', 'ταβερν', 'εστιατ', 'bar ', 'kfc', 'mcdonald', 'burger', 'pizza'],
+            'Ρούχα': ['zara', 'h&m', 'bershka', 'pull&bear', 'stradivarius', 'mango', 'massimo dutti', 'lc waikiki', 'debenhams'],
+            'Παπούτσια': ['shoe', 'παπουτσ', 'skechers', 'nike', 'adidas'],
+            'Σέρβις Αυτοκινήτου': ['garage', 'tyre', 'tyres', 'ελαστικ', 'συνεργει', 'car wash', 'carwash'],
+            'Health Care': ['clinic', 'κλινικ', 'hospital', 'νοσοκομ', 'medical', 'ιατρ', 'gesy', 'γεσυ', 'dental', 'οδοντ']
+        };
+
+        const hintCategory = (merchant) => {
+            const m = (' ' + (merchant || '') + ' ').toLowerCase();
+            for (const [cat, kws] of Object.entries(CY_MERCHANT_HINTS)) {
+                if (kws.some(k => m.includes(k))) return cat;
+            }
+            return null;
+        };
+
+        // Stable small hash -> used for SMS ids so the same SMS is never imported twice
+        const hashStr = (s) => {
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < s.length; i++) {
+                const ch = s.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+        };
+
+        // "1.234,56" / "1,234.56" / "12,5" / "12.50" -> number
+        const parseMoney = (raw) => {
+            if (raw === null || raw === undefined) return null;
+            let s = String(raw).replace(/[\s€]/g, '').replace(/^-/, '');
+            const last = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+            if (last >= 0 && s.length - last - 1 <= 2) {
+                s = s.slice(0, last).replace(/[.,]/g, '') + '.' + s.slice(last + 1);
+            } else {
+                s = s.replace(/[.,]/g, '');
+            }
+            const n = parseFloat(s);
+            return isNaN(n) ? null : Math.abs(n);
+        };
+
+        const isoFromDMY = (d, m, y) => {
+            let day = parseInt(d), mon = parseInt(m), yr = String(y);
+            if (yr.length === 2) yr = '20' + yr;
+            if (mon > 12 && day <= 12) { const t = day; day = mon; mon = t; }
+            if (day < 1 || day > 31 || mon < 1 || mon > 12) return null;
+            return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        };
+
+        const todayISO = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        // Merchant key for learned rules: upper-case, no digits/punctuation/city/company suffixes
+        const merchantKey = (m) => (m || '')
+            .toUpperCase()
+            .replace(/[0-9*#_\/\\.,:;()\[\]'"-]+/g, ' ')
+            .replace(/\b(LTD|LIMITED|PLC|CY|CYP|CYPRUS|NICOSIA|LEFKOSIA|LIMASSOL|LEMESOS|LARNACA|LARNAKA|PAPHOS|PAFOS|FAMAGUSTA|PARALIMNI|AYIA NAPA|STROVOLOS|ΛΕΥΚΩΣΙΑ|ΛΕΜΕΣΟΣ|ΛΑΡΝΑΚΑ|ΠΑΦΟΣ|ΚΥΠΡΟΣ|ΛΤΔ)\b/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        // Parse one bank SMS. Returns {skip} or {amount, type, merchant, card, date, bank}
+        const parseBankSms = (message, sender) => {
+            const t = (message || '').replace(/\s+/g, ' ').trim();
+            if (!t) return { skip: 'empty' };
+            const bankHit = SMS_BANKS.find(b => b.re.test(sender || '') || b.re.test(t));
+            const looksLikeTx = /(purchase|αγορ(α|ά)|χρ(ε|έ)ωσ|debit|transaction|συναλλαγ|payment|πληρωμ|ανάληψ|αναληψ|withdraw|atm|pos|e-?commerce|card|κ(α|ά)ρτα)/i.test(t);
+            if (/(otp|one[- ]?time|verification code|passcode|κωδικ(ό|ο)ς (μιας|επιβεβαί|επιβεβαι|ασφαλ)|μοναδικ(ό|ο)ς κωδικ|3d ?secure code|\bpin\b)/i.test(t) ) return { skip: 'otp' };
+            if (/(declined|rejected|unsuccessful|not approved|failed|απορρ(ί|ι)φθ|ανεπιτυχ|δεν εγκρ(ί|ι)θ|δεν πραγματοποι)/i.test(t)) return { skip: 'declined' };
+
+            const amtRe = /(?:EUR|€)\s?(-?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)|(-?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})|-?\d+(?:[.,]\d{1,2})?)\s?(?:EUR|€|ευρ(ώ|ω))/i;
+            const am = t.match(amtRe);
+            const amount = am ? parseMoney(am[1] || am[2]) : null;
+            if (!amount) return { skip: looksLikeTx ? 'noamount' : 'not-a-transaction' };
+
+            const isCredit = /(refund|credited|credit of|has been credited|πιστ(ώ|ω)θηκε|π(ί|ι)στωση|επιστροφ|κατ(ά|α)θεση|deposit|received|εισερχ(ό|ο)μεν|salary|μισθ(ό|ο)ς)/i.test(t)
+                && !/(purchase|αγορ(ά|α)|χρ(έ|ε)ωσ|debited|payment at|πληρωμ(ή|η) σε|ανάληψ|αναληψ)/i.test(t);
+
+            // merchant: try strongest patterns first
+            let merchant = '';
+            const stop = '(?=\\s+(?:on|at\\s+\\d|την|στις|date|ημ\\/?ν[ίι]α|ημερομην[ίι]α|με|with|using|via|card|κ[άα]ρτα|avail|διαθ[έε]σιμο|balance|υπ[όο]λοιπο|\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4})(?![\\wΆ-ώ])|[,;]|\\.\\s|\\.$|$)';
+            const pats = [
+                new RegExp('(?:merchant|[έε]μπορος|κατ[άα]στημα|επιχε[ίι]ρηση)\\s*[:\\-]?\\s*(?<m>.+?)' + stop, 'i'),
+                new RegExp('\\bat\\s+(?!\\d)(?<m>.+?)' + stop, 'i'),
+                new RegExp('(?:^|\\s)(?:στο|στην|στον|στα)\\s+(?!κ[άα]ρτα|λογαρ|ποσ[όο])(?<m>.+?)' + stop, 'i'),
+                new RegExp('(?:^|\\s)(?:σε|για|from|to)\\s+(?!κ[άα]ρτα|λογαρ|card|account|ποσ[όο]|\\d)(?<m>.+?)' + stop, 'i')
+            ];
+            for (const re of pats) {
+                const mm = t.match(re);
+                if (mm && mm.groups) {
+                    const val = (mm.groups.m || '').trim();
+                    if (val && val.length >= 2 && !/^(eur|€)/i.test(val)) { merchant = val.replace(/\s{2,}/g, ' ').slice(0, 60); break; }
+                }
+            }
+
+            const cm = t.match(/(?:card|κ[άα]ρτα[ςσ]?|acc(?:oun)?t?|λογαριασμ[όο][ςσ]?|a\/c)[^0-9]{0,24}?(?:\*+|x{2,}|…|\.{2,}|ending(?: in)?\s*|(?:που )?λ[ήη]γει σε\s*)?(?<c>\d{4})(?!\d)/i);
+            const card = cm && cm.groups ? cm.groups.c : '';
+
+            let date = null;
+            const dm = t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/);
+            if (dm) date = isoFromDMY(dm[1], dm[2], dm[3]);
+            if (!date) {
+                const im = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+                if (im) date = `${im[1]}-${im[2]}-${im[3]}`;
+            }
+
+            return {
+                amount,
+                type: isCredit ? 'income' : 'expense',
+                merchant,
+                card,
+                date,
+                bank: bankHit ? bankHit.name : (sender || '')
+            };
+        };
+
+        // Inbox file written by MacroDroid: records "SENDER|||WHEN|||MESSAGE#END#"
+        // Also tolerant: one SMS per line, or blank-line separated, when no #END# markers exist.
+        const splitInbox = (text) => {
+            const src = (text || '').replace(/\r/g, '');
+            let chunks;
+            if (src.includes('#END#')) chunks = src.split('#END#');
+            else if (src.includes('|||')) chunks = src.split(/\n(?=[^\n]*\|\|\|)/);
+            else chunks = src.split(/\n\s*\n/);
+            return chunks.map(c => c.trim()).filter(Boolean).map(c => {
+                const parts = c.split('|||').map(x => x.trim());
+                if (parts.length >= 3) return { sender: parts[0], when: parts[1], message: parts.slice(2).join(' '), raw: c };
+                if (parts.length === 2) return { sender: parts[0], when: '', message: parts[1], raw: c };
+                return { sender: '', when: '', message: c, raw: c };
+            });
+        };
 
         function ExpenseTracker() {
             const [expenses, setExpenses] = useState([]);
@@ -1192,6 +1464,35 @@
             const syncTimer = useRef(null);
             const isRemoteLoad = useRef(false);
 
+            // ===== v2 STATE: pending inbox, learned rules, recurring, settings =====
+            const [pending, setPending] = useState([]);          // items waiting for approval (synced)
+            const [rules, setRules] = useState({});              // merchantKey -> {category, person, label} (synced)
+            const [recurring, setRecurring] = useState([]);      // [{id, amount, category, person, note, day, active, lastGenerated}] (synced)
+            const [seenIds, setSeenIds] = useState([]);          // ids already ingested (sms/receipt/recurring) (synced)
+            const [cards, setCards] = useState({});              // last4 -> {person, label} (synced)
+            const [showSettings, setShowSettings] = useState(false);
+            const [settingsTab, setSettingsTab] = useState('sms');
+            const [showMore, setShowMore] = useState(false);
+            const [showMenu, setShowMenu] = useState(false);
+            const [smsChecking, setSmsChecking] = useState(false);
+            const [smsLastCheck, setSmsLastCheck] = useState(parseInt(localStorage.getItem('sms_last_check')) || 0);
+            const [smsPath, setSmsPath] = useState(localStorage.getItem('sms_inbox_path') || '/sms/sms_inbox.txt');
+            const [smsEveryHours, setSmsEveryHours] = useState(parseFloat(localStorage.getItem('sms_every_hours')) || 6);
+            const [smsTest, setSmsTest] = useState('');
+            const [pasteOpen, setPasteOpen] = useState(false);
+            const [pasteText, setPasteText] = useState('');
+            const [claudeKey, setClaudeKey] = useState(localStorage.getItem('claude_api_key') || '');
+            const [claudeModel, setClaudeModel] = useState(localStorage.getItem('claude_model') || 'claude-sonnet-5-5');
+            const [scanBusy, setScanBusy] = useState(false);
+            const [darkMode, setDarkMode] = useState(localStorage.getItem('fxp_dark') === '1');
+            const [listCat, setListCat] = useState('all');
+            const [listPerson, setListPerson] = useState('all');
+            const [listType, setListType] = useState('all');
+            const [newRec, setNewRec] = useState({ amount: '', category: 'Δάνειο', person: 'family', note: '', day: 1 });
+            const [newCard, setNewCard] = useState({ last4: '', person: 'dimitris', label: '' });
+            const scanInputRef = useRef(null);
+            const stateRef = useRef({});
+
             // ===== DROPBOX CONFIG =====
             const DROPBOX_APP_KEY = 'b0v5yt0ip5hrp8d';
             const DROPBOX_REDIRECT = 'https://samoudimitrisx.github.io/family-XP/';
@@ -1266,6 +1567,11 @@
                     setBudgets(data.budgets || {});
                     setCustomCategories(data.customCategories || []);
                     setAnalysisGroups(data.analysisGroups || []);
+                    setPending(data.pending || []);
+                    setRules(data.rules || {});
+                    setRecurring(data.recurring || []);
+                    setSeenIds(data.seenIds || []);
+                    setCards(data.cards || {});
                 }
                 setDataLoaded(true);
             }, []);
@@ -1389,7 +1695,7 @@
             // Upload a timestamped backup copy into /backups/ (keeps history)
             const uploadTimestampedBackup = async (token) => {
                 const path = '/backups/backup_' + fileStamp() + '.json';
-                const payload = { expenses, incomes, budgets, customCategories, backupAt: new Date().toISOString() };
+                const payload = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, backupAt: new Date().toISOString() };
                 const res = await fetch('https://content.dropboxapi.com/2/files/upload', {
                     method: 'POST',
                     headers: {
@@ -1561,13 +1867,23 @@
                         setBudgets(remote.budgets || {});
                         if (remote.customCategories) setCustomCategories(remote.customCategories);
                         if (remote.analysisGroups) setAnalysisGroups(remote.analysisGroups);
+                        if (remote.pending) setPending(remote.pending);
+                        if (remote.rules) setRules(remote.rules);
+                        if (remote.recurring) setRecurring(remote.recurring);
+                        if (remote.seenIds) setSeenIds(remote.seenIds);
+                        if (remote.cards) setCards(remote.cards);
                         localStorage.setItem('last_local_update', String(remoteStamp || Date.now()));
                         localStorage.setItem('family_finances_ultimate', JSON.stringify({
                             expenses: remote.expenses || [],
                             incomes: remote.incomes || [],
                             budgets: remote.budgets || {},
                             customCategories: remote.customCategories || [],
-                            analysisGroups: remote.analysisGroups || []
+                            analysisGroups: remote.analysisGroups || [],
+                            pending: remote.pending || [],
+                            rules: remote.rules || {},
+                            recurring: remote.recurring || [],
+                            seenIds: remote.seenIds || [],
+                            cards: remote.cards || {}
                         }));
                         setSyncStatus('synced');
                         setLastSync(new Date());
@@ -1589,6 +1905,7 @@
                     const stampToKeep = localStamp || Date.now();
                     await uploadToDropbox(token, {
                         expenses, incomes, budgets, customCategories, analysisGroups,
+                        pending, rules, recurring, seenIds, cards,
                         updatedAt: stampToKeep
                     });
                     localStorage.setItem('last_local_update', String(stampToKeep));
@@ -1636,7 +1953,7 @@
 
 
             useEffect(() => {
-                localStorage.setItem('family_finances_ultimate', JSON.stringify({ expenses, incomes, budgets, customCategories, analysisGroups }));
+                localStorage.setItem('family_finances_ultimate', JSON.stringify({ expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards }));
 
                 if (!dataLoaded) return;
 
@@ -1653,7 +1970,7 @@
                     if (syncTimer.current) clearTimeout(syncTimer.current);
                     syncTimer.current = setTimeout(() => syncNow(true), 2000);
                 }
-            }, [expenses, incomes, budgets, customCategories, analysisGroups]);
+            }, [expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards]);
 
             // Weekly auto-backup check: runs once data is loaded and Dropbox is connected
             useEffect(() => {
@@ -1832,6 +2149,371 @@
                 setMessage({ type: 'success', text: '✅ Ενημερώθηκε!' });
                 setTimeout(() => setMessage(''), 2500);
             };
+
+
+            // ===================== v2: PENDING INBOX =====================
+            stateRef.current = { pending, expenses, incomes, seenIds, rules, cards, recurring };
+
+            const flash = (type, text, ms = 2500) => { setMessage({ type, text }); setTimeout(() => setMessage(''), ms); };
+            const personName = (id) => PEOPLE.find(p => p.id === id)?.name || id || '—';
+
+            // Suggest category/person for a merchant: learned rule -> Cyprus hint -> keyword -> fallback
+            const suggestFor = (merchant, card, type = 'expense') => {
+                const key = merchantKey(merchant);
+                const st = stateRef.current;
+                const cardInfo = card && st.cards ? st.cards[card] : null;
+                let person = cardInfo?.person || 'family';
+                if (type === 'income') return { category: 'Άλλο', person, by: 'none' };
+                if (key) {
+                    const rs = st.rules || {};
+                    const exact = rs[key];
+                    const loose = exact ? null : Object.entries(rs).find(([k]) => k.length >= 4 && (key.includes(k) || k.includes(key)));
+                    const r = exact || (loose && loose[1]);
+                    if (r) return { category: r.category, person: r.person || person, by: 'rule' };
+                }
+                const hint = hintCategory(merchant);
+                if (hint) return { category: hint, person, by: 'hint' };
+                const kw = matchCategory(merchant);
+                if (kw) return { category: kw, person, by: 'keyword' };
+                return { category: 'Διάφορα', person, by: 'none' };
+            };
+
+            // Same amount (±0.05) within ±3 days -> probable duplicate
+            const findDup = (amount, date, excludeId, pool) => {
+                if (!amount || !date) return null;
+                const t0 = new Date(date).getTime();
+                const near = (x) => x && Math.abs((x.amount || 0) - amount) <= 0.05 && Math.abs(new Date(x.date).getTime() - t0) <= 3 * 86400000;
+                const st = stateRef.current;
+                const list = pool || [...st.expenses, ...st.pending];
+                const hit = list.find(x => x.id !== excludeId && near(x));
+                return hit ? hit.id : null;
+            };
+
+            // Add new pending items (dedupe by id against pending + seen)
+            const addPendingItems = (items) => {
+                const st = stateRef.current;
+                const seen = new Set(st.seenIds || []);
+                const existing = new Set((st.pending || []).map(p => p.id));
+                const fresh = items.filter(it => !seen.has(it.id) && !existing.has(it.id));
+                if (fresh.length === 0) return 0;
+                // duplicate flags (vs approved expenses, other pending and each other)
+                const pool = [...st.expenses, ...st.pending];
+                fresh.forEach(it => {
+                    if (it.type === 'expense' && !it.dupOf) it.dupOf = findDup(it.amount, it.date, it.id, pool);
+                    pool.push(it);
+                });
+                setPending(prev => [...fresh.filter(f => !prev.some(p => p.id === f.id)), ...prev]);
+                setSeenIds(prev => Array.from(new Set([...prev, ...fresh.map(f => f.id)])).slice(-4000));
+                return fresh.length;
+            };
+
+            const smsToPending = (rec, fallbackDate) => {
+                const p = parseBankSms(rec.message, rec.sender);
+                if (p.skip) return { skip: p.skip };
+                const sug = suggestFor(p.merchant, p.card, p.type);
+                let when = p.date;
+                if (!when && rec.when) {
+                    const wm = rec.when.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+                    if (wm) when = isoFromDMY(wm[1], wm[2], wm[3]);
+                    const im = rec.when.match(/(20\d{2})-(\d{2})-(\d{2})/);
+                    if (!when && im) when = `${im[1]}-${im[2]}-${im[3]}`;
+                }
+                return {
+                    id: 'sms_' + hashStr((rec.sender || '') + '|' + rec.message.replace(/\s+/g, ' ').trim()),
+                    source: 'sms',
+                    type: p.type,
+                    amount: p.amount,
+                    date: when || fallbackDate || todayISO(),
+                    merchant: p.merchant,
+                    category: sug.category,
+                    person: sug.person,
+                    suggestedBy: sug.by,
+                    note: '',
+                    card: p.card,
+                    bank: p.bank,
+                    raw: rec.message,
+                    receipt: null,
+                    createdAt: Date.now()
+                };
+            };
+
+            const getToken = async () => {
+                let token = dropboxToken || localStorage.getItem('dbx_token');
+                return token;
+            };
+
+            const dbxDownloadText = async (path) => {
+                let token = await getToken();
+                if (!token) throw new Error('Δεν υπάρχει σύνδεση Dropbox');
+                const go = (tok) => fetch('https://content.dropboxapi.com/2/files/download', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + tok, 'Dropbox-API-Arg': JSON.stringify({ path }) }
+                });
+                let res = await go(token);
+                if (res.status === 401) {
+                    token = await refreshDropboxToken();
+                    if (!token) throw new Error('Ξανασύνδεση Dropbox');
+                    res = await go(token);
+                }
+                if (res.status === 409) return null; // not found yet
+                if (!res.ok) throw new Error('Dropbox ' + res.status);
+                return await res.text();
+            };
+
+            // Read SMS inbox file from Dropbox and push new transactions into Pending
+            const checkSmsInbox = async (silent = false) => {
+                if (smsChecking) return;
+                setSmsChecking(true);
+                try {
+                    const text = await dbxDownloadText(smsPath);
+                    const now = Date.now();
+                    localStorage.setItem('sms_last_check', String(now));
+                    setSmsLastCheck(now);
+                    if (text === null) {
+                        if (!silent) flash('error', 'Δεν βρέθηκε το αρχείο SMS (' + smsPath + ') στο Dropbox', 4000);
+                        return;
+                    }
+                    const recs = splitInbox(text);
+                    const items = [];
+                    recs.forEach(r => { const it = smsToPending(r); if (!it.skip) items.push(it); });
+                    const n = addPendingItems(items);
+                    if (n > 0) flash('success', `📩 ${n} νέες κινήσεις από SMS στα Εκκρεμή`, 3500);
+                    else if (!silent) flash('success', '📩 Κανένα νέο SMS', 2000);
+                } catch (e) {
+                    if (!silent) flash('error', 'SMS: ' + e.message, 3500);
+                } finally {
+                    setSmsChecking(false);
+                }
+            };
+
+            // Manual paste of one or more SMS (also the fallback if the phone bridge is not set up)
+            const importPastedSms = () => {
+                const recs = splitInbox(pasteText);
+                const items = []; let skipped = 0;
+                recs.forEach(r => { const it = smsToPending(r); if (it.skip) skipped++; else items.push(it); });
+                const n = addPendingItems(items);
+                flash(n ? 'success' : 'error', n ? `📋 ${n} κινήσεις στα Εκκρεμή${skipped ? ` (${skipped} αγνοήθηκαν)` : ''}` : 'Δεν βρέθηκε κίνηση (ή υπάρχει ήδη)', 3000);
+                if (n) { setPasteText(''); setPasteOpen(false); setActiveTab('pending'); }
+            };
+
+            const learnFrom = (item) => {
+                const key = merchantKey(item.merchant);
+                if (key && item.type === 'expense') {
+                    setRules(prev => ({ ...prev, [key]: { category: item.category, person: item.person, label: item.merchant, updatedAt: Date.now() } }));
+                }
+            };
+
+            const updatePending = (id, patch) => setPending(prev => prev.map(p => p.id === id ? { ...p, ...patch } : p));
+
+            const approvePending = async (id) => {
+                const item = stateRef.current.pending.find(p => p.id === id);
+                if (!item) return;
+                const amt = parseFloat(item.amount);
+                if (!amt || isNaN(amt) || amt <= 0) { flash('error', 'Άκυρο ποσό'); return; }
+                if (!item.person) { flash('error', 'Διάλεξε ποιον χρεώνεις'); return; }
+                let receiptPath = item.receipt || null;
+                if (!receiptPath && item.receiptLocal) {
+                    const token = await getToken();
+                    if (token) { try { receiptPath = await uploadReceipt(token, item.receiptLocal, item.id); } catch (e) { console.error(e); } }
+                }
+                const tx = {
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    amount: amt,
+                    category: item.category || (item.type === 'income' ? 'Άλλο' : 'Διάφορα'),
+                    person: item.person,
+                    note: item.note || item.merchant || '',
+                    tags: [],
+                    date: item.date || todayISO(),
+                    type: item.type,
+                    receipt: receiptPath,
+                    merchant: item.merchant || '',
+                    card: item.card || '',
+                    source: item.source,
+                    srcId: item.id
+                };
+                if (item.type === 'income') setIncomes(prev => [tx, ...prev]);
+                else setExpenses(prev => [tx, ...prev]);
+                learnFrom(item);
+                setPending(prev => prev.filter(p => p.id !== id));
+            };
+
+            const rejectPending = (id) => setPending(prev => prev.filter(p => p.id !== id));
+
+            const approveAllPending = async () => {
+                const ids = stateRef.current.pending.filter(p => !p.dupOf && p.person && parseFloat(p.amount) > 0).map(p => p.id);
+                for (const id of ids) await approvePending(id);
+                flash('success', `✓ Εγκρίθηκαν ${ids.length}${pending.length - ids.length > 0 ? ` (έμειναν ${pending.length - ids.length} για έλεγχο)` : ''}`, 3500);
+            };
+
+            // ===================== v2: RECEIPT SCAN (Claude API) =====================
+            const compressForScan = (file) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxSide = 1600;
+                        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                        const c = document.createElement('canvas');
+                        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.onerror = reject; img.src = e.target.result;
+                };
+                reader.onerror = reject; reader.readAsDataURL(file);
+            });
+
+            const callClaudeReceipt = async (dataUrl) => {
+                const key = (claudeKey || '').trim();
+                if (!key) throw new Error('nokey');
+                const prompt = 'Διάβασε αυτή την απόδειξη αγοράς (Κύπρος/Ελλάδα, ελληνικά ή αγγλικά). ' +
+                    'Απάντησε ΜΟΝΟ με JSON χωρίς άλλο κείμενο, με τη μορφή: ' +
+                    '{"is_receipt": true, "merchant": "όνομα καταστήματος", "date": "YYYY-MM-DD ή null", "total": αριθμός (τελικό ποσό πληρωμής με ΦΠΑ), ' +
+                    '"currency": "EUR", "card_last4": "4 ψηφία ή null", "items": [{"name": "είδος", "amount": αριθμός}], "category": "μία από τη λίστα"}. ' +
+                    'Λίστα κατηγοριών: ' + EXPENSE_CATEGORIES.join(', ') + '. ' +
+                    'Αν δεν είναι απόδειξη, βάλε "is_receipt": false. Τα items μέχρι 25, συνοπτικά.';
+                const res = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'x-api-key': key,
+                        'anthropic-version': '2023-06-01',
+                        'anthropic-dangerous-direct-browser-access': 'true',
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: claudeModel || 'claude-sonnet-5-5',
+                        max_tokens: 1500,
+                        messages: [{ role: 'user', content: [
+                            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] } },
+                            { type: 'text', text: prompt }
+                        ] }]
+                    })
+                });
+                const j = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + res.status));
+                const txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+                const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+                if (a < 0 || b < a) throw new Error('Μη αναγνώσιμη απάντηση');
+                return JSON.parse(txt.slice(a, b + 1));
+            };
+
+            const handleScanSelect = async (e) => {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                setFabOpen(false);
+                setScanBusy(true);
+                setActiveTab('pending');
+                try {
+                    const dataUrl = await compressForScan(file);
+                    const id = 'rc_' + Date.now();
+                    let r = null, aiErr = null;
+                    try { r = await callClaudeReceipt(dataUrl); } catch (err) { aiErr = err.message; }
+                    // store the photo in Dropbox right away (if connected) so it syncs; else keep it locally
+                    let receiptPath = null;
+                    const token = await getToken();
+                    if (token) { try { receiptPath = await uploadReceipt(token, dataUrl, id); } catch (err) { console.error(err); } }
+                    const total = r && r.total != null ? parseMoney(r.total) : null;
+                    const merchant = (r && r.merchant) || '';
+                    const sug = suggestFor(merchant, r && r.card_last4);
+                    const cat = (r && r.category && EXPENSE_CATEGORIES.includes(r.category) && sug.by !== 'rule') ? r.category : sug.category;
+                    const date = (r && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : todayISO();
+                    const itemsTxt = r && Array.isArray(r.items) ? r.items.slice(0, 25).map(x => `${x.name}${x.amount != null ? ' ' + Number(x.amount).toFixed(2) : ''}`).join(' · ') : '';
+                    const st = stateRef.current;
+                    // If an SMS for the same purchase is already pending, attach the receipt to it instead of creating a duplicate
+                    const twin = total ? st.pending.find(p => p.source === 'sms' && Math.abs(p.amount - total) <= 0.05 && Math.abs(new Date(p.date) - new Date(date)) <= 3 * 86400000) : null;
+                    if (twin) {
+                        updatePending(twin.id, {
+                            receipt: receiptPath, receiptLocal: receiptPath ? null : dataUrl,
+                            merchant: twin.merchant || merchant, items: itemsTxt,
+                            category: twin.suggestedBy === 'rule' ? twin.category : cat
+                        });
+                        flash('success', '🧾 Η απόδειξη ενώθηκε με το SMS της ίδιας αγοράς', 3500);
+                    } else {
+                        addPendingItems([{
+                            id, source: 'receipt', type: 'expense',
+                            amount: total || '', date, merchant, category: cat, person: sug.person,
+                            suggestedBy: r ? (sug.by === 'rule' ? 'rule' : 'ai') : 'none',
+                            note: '', card: (r && r.card_last4) || '', bank: '',
+                            items: itemsTxt, raw: '', receipt: receiptPath, receiptLocal: receiptPath ? null : dataUrl,
+                            aiError: aiErr === 'nokey' ? 'Χωρίς Claude API key — συμπλήρωσε χειροκίνητα' : aiErr,
+                            createdAt: Date.now()
+                        }]);
+                        if (aiErr === 'nokey') flash('error', 'Βάλε Claude API key στις ⚙️ Ρυθμίσεις για αυτόματη ανάγνωση', 4000);
+                        else if (aiErr) flash('error', 'Η ανάγνωση απέτυχε: ' + aiErr, 4000);
+                        else flash('success', `🧾 Απόδειξη: ${merchant || '—'} €${total ? total.toFixed(2) : '?'} → Εκκρεμή`, 3500);
+                    }
+                } catch (err) {
+                    flash('error', 'Σφάλμα φωτογραφίας: ' + err.message, 3500);
+                } finally {
+                    setScanBusy(false);
+                }
+            };
+
+            // ===================== v2: RECURRING (Πάγια) =====================
+            const runRecurring = () => {
+                const st = stateRef.current;
+                const now = new Date();
+                const ym = todayISO().slice(0, 7);
+                const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const items = [];
+                (st.recurring || []).forEach(r => {
+                    if (!r.active) return;
+                    if (now.getDate() < Math.min(r.day || 1, dim)) return;
+                    items.push({
+                        id: `rec_${r.id}_${ym}`, source: 'recurring', type: 'expense',
+                        amount: r.amount, date: `${ym}-${String(Math.min(r.day || 1, dim)).padStart(2, '0')}`,
+                        merchant: r.note || r.category, category: r.category, person: r.person || 'family',
+                        suggestedBy: 'rule', note: r.note || '', card: '', bank: '', raw: '', receipt: null, createdAt: Date.now()
+                    });
+                });
+                if (items.length) addPendingItems(items);
+            };
+
+            const addRecurring = () => {
+                const amt = parseFloat(newRec.amount);
+                if (!amt || amt <= 0) { flash('error', 'Βάλε ποσό'); return; }
+                setRecurring(prev => [...prev, { id: Date.now(), amount: amt, category: newRec.category, person: newRec.person, note: newRec.note.trim(), day: Math.max(1, Math.min(31, parseInt(newRec.day) || 1)), active: true }]);
+                setNewRec({ amount: '', category: newRec.category, person: newRec.person, note: '', day: 1 });
+                flash('success', '🔁 Πάγιο προστέθηκε');
+            };
+
+            const addCard = () => {
+                const l4 = (newCard.last4 || '').replace(/\D/g, '').slice(-4);
+                if (l4.length !== 4) { flash('error', '4 τελευταία ψηφία κάρτας'); return; }
+                setCards(prev => ({ ...prev, [l4]: { person: newCard.person, label: newCard.label.trim() } }));
+                setNewCard({ last4: '', person: newCard.person, label: '' });
+            };
+
+            // auto checks: recurring once data is loaded; SMS every N hours while open + when coming back to the app
+            const autoRanRef = useRef(false);
+            useEffect(() => {
+                if (!dataLoaded || autoRanRef.current) return;
+                autoRanRef.current = true;
+                setTimeout(() => runRecurring(), 3500); // after first Dropbox sync settles
+            }, [dataLoaded]);
+
+            useEffect(() => {
+                if (!dataLoaded) return;
+                const tick = () => {
+                    if (!(dropboxToken || localStorage.getItem('dbx_token'))) return;
+                    const last = parseInt(localStorage.getItem('sms_last_check')) || 0;
+                    const every = (parseFloat(localStorage.getItem('sms_every_hours')) || 6) * 3600000;
+                    if (Date.now() - last >= every) checkSmsInbox(true);
+                };
+                const t0 = setTimeout(tick, 5000);
+                const iv = setInterval(tick, 10 * 60000);
+                const onVis = () => { if (document.visibilityState === 'visible') tick(); };
+                document.addEventListener('visibilitychange', onVis);
+                return () => { clearTimeout(t0); clearInterval(iv); document.removeEventListener('visibilitychange', onVis); };
+            }, [dataLoaded, dropboxToken, smsPath]);
+
+            useEffect(() => {
+                document.body.classList.toggle('dark-mode', darkMode);
+                localStorage.setItem('fxp_dark', darkMode ? '1' : '0');
+            }, [darkMode]);
+
+            const smsTestResult = smsTest.trim() ? splitInbox(smsTest).map(r => ({ r, p: parseBankSms(r.message, r.sender) })) : [];
 
             const getTotalByMonth = (month, isExp) => {
                 const data = isExp ? expenses : incomes;
@@ -2571,7 +3253,7 @@
             };
 
             const exportData = () => {
-                const data = { expenses, incomes, budgets, customCategories, exportDate: new Date().toISOString() };
+                const data = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, exportDate: new Date().toISOString() };
                 const json = JSON.stringify(data, null, 2);
                 const blob = new Blob([json], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -2629,18 +3311,31 @@
                             <div className="header-buttons">
                                 {dropboxToken ? (
                                     <button className="header-btn" onClick={() => syncNow(false)} title="Συγχρονισμός τώρα">
-                                        {syncStatus === 'syncing' ? '⏳ Sync...' : syncStatus === 'error' ? '⚠️ Dropbox' : '☁️ Synced'}
+                                        {syncStatus === 'syncing' ? '⏳' : syncStatus === 'error' ? '⚠️' : '☁️'}<span className="hb-desk"> {syncStatus === 'syncing' ? 'Sync...' : syncStatus === 'error' ? 'Dropbox' : 'Synced'}</span>
                                     </button>
                                 ) : (
-                                    <button className="header-btn" onClick={connectDropbox}>☁️ Σύνδεση Dropbox</button>
+                                    <button className="header-btn" onClick={connectDropbox}>☁️ Σύνδεση</button>
                                 )}
-                                <button className="header-btn" onClick={exportToExcel}>📊 Excel</button>
-                                <button className="header-btn" onClick={exportToPDF}>📄 PDF</button>
-                                <button className="header-btn" onClick={exportData}>💾 Backup</button>
-                                <button className="header-btn" onClick={() => setShowImportModal(true)}>📥 Import</button>
-                                <button className="header-btn" onClick={handleImportClick}>📁 Restore</button>
+                                <button className="header-btn hb-pending" onClick={() => setActiveTab('pending')}>📥 Εκκρεμή{pending.length > 0 && <span className="badge">{pending.length}</span>}</button>
+                                <button className="header-btn hb-desk" onClick={() => scanInputRef.current && scanInputRef.current.click()}>🧾 Απόδειξη</button>
+                                <button className="header-btn" onClick={() => setShowSettings(true)} title="Ρυθμίσεις">⚙️</button>
+                                <div className="menu-wrap">
+                                    <button className="header-btn" onClick={() => setShowMenu(!showMenu)} title="Περισσότερα">☰</button>
+                                    {showMenu && <div className="menu-backdrop" onClick={() => setShowMenu(false)}></div>}
+                                    {showMenu && (
+                                        <div className="menu-drop" onClick={() => setShowMenu(false)}>
+                                            <button onClick={exportToExcel}>📊 Εξαγωγή Excel</button>
+                                            <button onClick={exportToPDF}>📄 Εξαγωγή PDF</button>
+                                            <button onClick={exportData}>💾 Backup (JSON)</button>
+                                            <button onClick={() => setShowImportModal(true)}>📥 Import από Excel</button>
+                                            <button onClick={handleImportClick}>📁 Restore από backup</button>
+                                            <button onClick={() => setPasteOpen(true)}>📋 Επικόλληση SMS</button>
+                                            <button onClick={() => setDarkMode(!darkMode)}>{darkMode ? '☀️ Φωτεινό θέμα' : '🌙 Σκοτεινό θέμα'}</button>
+                                            {dropboxToken && <button onClick={disconnectDropbox}>🔌 Αποσύνδεση Dropbox</button>}
+                                        </div>
+                                    )}
+                                </div>
                                 <input ref={excelInputRef} type="file" accept=".xlsx,.xls,.csv" onChange={handleExcelImport} style={{ display: 'none' }} />
-                                {dropboxToken && <button className="header-btn" onClick={disconnectDropbox} title="Αποσύνδεση Dropbox">🔌</button>}
                                 <input ref={fileInputRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
                             </div>
                         </div>
@@ -2654,6 +3349,7 @@
                             </div>
                         )}
 
+                        {activeTab !== 'pending' && (<>
                         {/* Month navigation header with arrows + swipe */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', marginBottom: '16px' }}>
                             <button onClick={() => shiftMonth(-1)} style={{ width: 'auto', padding: '8px 16px', fontSize: '18px', marginBottom: 0, borderRadius: '10px' }} title="Προηγούμενος μήνας">‹</button>
@@ -2708,7 +3404,10 @@
                             <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} />
                         </div>
 
+                        </>)}
+
                         <div className="tabs">
+                            <button className={`tab-btn ${activeTab === 'pending' ? 'active' : ''}`} onClick={() => setActiveTab('pending')}>📥 Εκκρεμή{pending.length > 0 && <span className="badge">{pending.length}</span>}</button>
                             <button className={`tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>📊 Ταμπλό</button>
                             <button className={`tab-btn ${activeTab === 'budgets' ? 'active' : ''}`} onClick={() => setActiveTab('budgets')}>💼 Προϋπολογισμός</button>
                             <button className={`tab-btn ${activeTab === 'analytics' ? 'active' : ''}`} onClick={() => setActiveTab('analytics')}>📈 Προχ. Ανάλυση</button>
@@ -2717,8 +3416,99 @@
                             <button className={`tab-btn ${activeTab === 'list' ? 'active' : ''}`} onClick={() => setActiveTab('list')}>📝 Λίστα</button>
                         </div>
 
+
+                        {activeTab === 'pending' && (
+                            <div className="card pending-wrap">
+                                <div className="pending-head">
+                                    <h2 style={{ margin: 0 }}>📥 Εκκρεμή {pending.length > 0 && <span className="badge big">{pending.length}</span>}</h2>
+                                    <div className="pending-actions">
+                                        <button className="btn-soft" onClick={() => checkSmsInbox(false)} disabled={smsChecking}>{smsChecking ? '⏳ Έλεγχος...' : '📩 Έλεγχος SMS'}</button>
+                                        <button className="btn-soft" onClick={() => scanInputRef.current && scanInputRef.current.click()} disabled={scanBusy}>{scanBusy ? '⏳ Ανάγνωση...' : '🧾 Απόδειξη'}</button>
+                                        <button className="btn-soft" onClick={() => setPasteOpen(true)}>📋 Επικόλληση SMS</button>
+                                        {pending.length > 1 && <button className="btn-ok" onClick={approveAllPending}>✓ Έγκριση όλων</button>}
+                                    </div>
+                                </div>
+                                <div className="pending-sub">
+                                    Τελευταίος έλεγχος SMS: {smsLastCheck ? new Date(smsLastCheck).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ποτέ'} · αυτόματα κάθε {smsEveryHours} ώρες{!dropboxToken && ' · ⚠️ χρειάζεται σύνδεση Dropbox'}
+                                </div>
+
+                                {scanBusy && <div className="scan-busy">🧾 Διαβάζω την απόδειξη…</div>}
+
+                                {pending.length === 0 && !scanBusy && (
+                                    <div className="empty-state">
+                                        <div style={{ fontSize: '44px' }}>✨</div>
+                                        <div>Τίποτα για έγκριση.</div>
+                                        <div style={{ fontSize: '13px', color: '#999', marginTop: '6px' }}>Τα νέα SMS τραπεζών και οι αποδείξεις που σκανάρεις έρχονται εδώ πριν μπουν στα έξοδα.</div>
+                                    </div>
+                                )}
+
+                                {pending.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(p => (
+                                    <div key={p.id} className={`pend-card ${p.dupOf ? 'dup' : ''} ${p.type === 'income' ? 'inc' : ''}`}>
+                                        <div className="pend-top">
+                                            <span className="pend-src">{p.source === 'sms' ? '📩 SMS' : p.source === 'receipt' ? '🧾 Απόδειξη' : p.source === 'recurring' ? '🔁 Πάγιο' : '📋'}{p.bank ? ' · ' + p.bank : ''}{p.card ? ' · ••' + p.card : ''}</span>
+                                            <span className="pend-sug">{p.suggestedBy === 'rule' ? '🧠 από κανόνα' : p.suggestedBy === 'ai' ? '🤖 AI' : p.suggestedBy === 'hint' || p.suggestedBy === 'keyword' ? '💡 πρόταση' : ''}</span>
+                                        </div>
+                                        {p.dupOf && <div className="pend-warn">⚠️ Πιθανό διπλό: υπάρχει ίδιο ποσό κοντινή μέρα. Έλεγξε πριν το εγκρίνεις.</div>}
+                                        {p.aiError && <div className="pend-warn">🤖 {p.aiError}</div>}
+                                        <div className="pend-grid">
+                                            <div>
+                                                <label>Ποσό €</label>
+                                                <input type="number" inputMode="decimal" step="0.01" value={p.amount} onChange={e => updatePending(p.id, { amount: e.target.value })} />
+                                            </div>
+                                            <div>
+                                                <label>Ημερομηνία</label>
+                                                <input type="date" value={p.date || ''} onChange={e => updatePending(p.id, { date: e.target.value })} />
+                                            </div>
+                                            <div className="span2">
+                                                <label>Κατάστημα</label>
+                                                <input type="text" value={p.merchant || ''} onChange={e => updatePending(p.id, { merchant: e.target.value })} placeholder="π.χ. ALPHAMEGA" />
+                                            </div>
+                                            <div className="span2">
+                                                <label>Κατηγορία</label>
+                                                <select value={p.category} onChange={e => updatePending(p.id, { category: e.target.value, suggestedBy: 'user' })}>
+                                                    {(p.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
+                                                    {!(p.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).includes(p.category) && <option value={p.category}>{p.category}</option>}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div className="quick-people pend-people">
+                                            {PEOPLE.map(pp => (
+                                                <button key={pp.id} className={`quick-person ${p.person === pp.id ? 'selected' : ''}`} onClick={() => updatePending(p.id, { person: pp.id })}>{pp.name}</button>
+                                            ))}
+                                        </div>
+                                        <div className="pend-row2">
+                                            <div className="variant-switch mini">
+                                                <button className={p.type === 'expense' ? 'active' : ''} onClick={() => updatePending(p.id, { type: 'expense', category: EXPENSE_CATEGORIES.includes(p.category) ? p.category : 'Διάφορα' })}>❌ Έξοδο</button>
+                                                <button className={p.type === 'income' ? 'active' : ''} onClick={() => updatePending(p.id, { type: 'income', category: INCOME_CATEGORIES.includes(p.category) ? p.category : 'Άλλο' })}>💚 Έσοδο</button>
+                                            </div>
+                                            <input type="text" className="pend-note" value={p.note || ''} onChange={e => updatePending(p.id, { note: e.target.value })} placeholder="📝 Σημείωση" />
+                                        </div>
+                                        {(p.raw || p.items || p.receipt || p.receiptLocal) && (
+                                            <details className="pend-details">
+                                                <summary>{p.raw ? 'Αρχικό SMS' : 'Λεπτομέρειες απόδειξης'}</summary>
+                                                {p.raw && <div className="pend-raw">{p.raw}</div>}
+                                                {p.items && <div className="pend-raw">{p.items}</div>}
+                                                {p.receiptLocal && <img src={p.receiptLocal} alt="απόδειξη" className="pend-img" />}
+                                                {p.receipt && <button className="btn-soft" onClick={() => viewReceipt(p.receipt)}>📎 Προβολή απόδειξης</button>}
+                                            </details>
+                                        )}
+                                        <div className="pend-btns">
+                                            <button className="btn-ok" onClick={() => approvePending(p.id)}>✓ Έγκριση</button>
+                                            <button className="btn-no" onClick={() => rejectPending(p.id)}>✕ Απόρριψη</button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
                         {activeTab === 'dashboard' && (
                             <>
+                                {pending.length > 0 && (
+                                    <div className="dash-pending" onClick={() => setActiveTab('pending')}>
+                                        <span>📥 {pending.length} {pending.length === 1 ? 'κίνηση περιμένει' : 'κινήσεις περιμένουν'} έγκριση</span>
+                                        <span>Άνοιγμα →</span>
+                                    </div>
+                                )}
                                 <div className="chart-grid">
                                     <div className="chart-card">
                                         <h2>📈 Τάσεις (12 Μήνες)</h2>
@@ -2806,6 +3596,24 @@
                                         <div className="insight-meta">Ανά εβδομάδα</div>
                                     </div>
                                 </div>
+
+                                {Object.keys(budgets).filter(c => budgets[c] > 0).length > 0 && (
+                                    <div className="card" style={{ marginTop: '40px' }}>
+                                        <h2>💼 Προϋπολογισμός μήνα</h2>
+                                        {Object.keys(budgets).filter(c => budgets[c] > 0).sort((a, b) => ((expensesByCategory[b] || 0) / budgets[b]) - ((expensesByCategory[a] || 0) / budgets[a])).map(cat => {
+                                            const spent = expensesByCategory[cat] || 0;
+                                            const pct = (spent / budgets[cat]) * 100;
+                                            const status = pct > 100 ? 'danger' : pct > 80 ? 'warning' : '';
+                                            return (
+                                                <div key={cat} className="budget-mini-row">
+                                                    <span>{cat}</span>
+                                                    <span><strong>€{spent.toFixed(0)}</strong> / €{budgets[cat].toFixed(0)} <span style={{ color: pct > 100 ? '#f44336' : '#999' }}>({pct.toFixed(0)}%)</span></span>
+                                                    <div className="budget-bar"><div className={`budget-fill ${status}`} style={{ width: Math.min(pct, 100) + '%' }}></div></div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
 
                                 <div className="card" style={{ marginTop: '40px' }}>
                                     <h2>💳 Κατηγορίες - {new Date(selectedMonth + '-01').toLocaleDateString('el-GR', { month: 'long', year: 'numeric' })}</h2>
@@ -3355,12 +4163,18 @@
                                 ? [...expenses, ...incomes]
                                 : [...currentMonthExpenses, ...currentMonthIncomes];
                             if (listSearch.trim()) {
-                                const q = listSearch.trim().toLowerCase();
+                                const q = listSearch.trim().toLowerCase().replace(',', '.');
                                 listData = listData.filter(t =>
                                     (t.category || '').toLowerCase().includes(q) ||
-                                    (t.note || '').toLowerCase().includes(q)
+                                    (t.note || '').toLowerCase().includes(q) ||
+                                    (t.merchant || '').toLowerCase().includes(q) ||
+                                    (t.card || '').includes(q) ||
+                                    t.amount.toFixed(2).includes(q)
                                 );
                             }
+                            if (listCat !== 'all') listData = listData.filter(t => t.category === listCat);
+                            if (listPerson !== 'all') listData = listData.filter(t => t.person === listPerson);
+                            if (listType !== 'all') listData = listData.filter(t => t.type === listType);
                             listData = listData.sort((a, b) => new Date(b.date) - new Date(a.date));
                             const listTotal = listData.reduce((s, t) => t.type === 'expense' ? s - t.amount : s + t.amount, 0);
 
@@ -3374,7 +4188,22 @@
                                     </div>
                                 </div>
 
-                                <input type="text" placeholder="🔍 Αναζήτηση σε κατηγορία ή σημείωση..." value={listSearch} onChange={e => setListSearch(e.target.value)} style={{ marginBottom: '14px' }} />
+                                <input type="text" placeholder="🔍 Αναζήτηση: κατάστημα, κατηγορία, σημείωση, ποσό..." value={listSearch} onChange={e => setListSearch(e.target.value)} style={{ marginBottom: '10px' }} />
+                                <div className="list-filters">
+                                    <select value={listType} onChange={e => setListType(e.target.value)}>
+                                        <option value="all">Όλοι οι τύποι</option>
+                                        <option value="expense">❌ Έξοδα</option>
+                                        <option value="income">💚 Έσοδα</option>
+                                    </select>
+                                    <select value={listCat} onChange={e => setListCat(e.target.value)}>
+                                        <option value="all">Όλες οι κατηγορίες</option>
+                                        {[...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map(c => <option key={c} value={c}>{c}</option>)}
+                                    </select>
+                                    <select value={listPerson} onChange={e => setListPerson(e.target.value)}>
+                                        <option value="all">Όλα τα άτομα</option>
+                                        {PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                                    </select>
+                                </div>
 
                                 <div style={{ display: 'flex', gap: '16px', marginBottom: '14px', fontSize: '13px', color: '#666', flexWrap: 'wrap' }}>
                                     <span><strong>{listData.length}</strong> εγγραφές</span>
@@ -3398,7 +4227,7 @@
                                             <tr key={trans.id}>
                                                 <td>{new Date(trans.date).toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
                                                 <td>{trans.type === 'expense' ? '❌ Έξοδο' : '💚 Εισόδημα'}</td>
-                                                <td>{trans.category}</td>
+                                                <td>{trans.category}{(trans.merchant || trans.note) && <div className="tx-sub">{trans.source === 'sms' ? '📩 ' : trans.source === 'receipt' ? '🧾 ' : trans.source === 'recurring' ? '🔁 ' : ''}{trans.merchant || trans.note}{trans.card ? ' · ••' + trans.card : ''}</div>}</td>
                                                 <td><span className={trans.type === 'expense' ? 'amount-negative' : 'amount-positive'}>€{trans.amount.toFixed(2)}</span></td>
                                                 <td>{PEOPLE.find(p => p.id === trans.person)?.name || '-'}</td>
                                                 <td>
@@ -3445,6 +4274,9 @@
                                     <button onClick={() => setFabOpen(false)} style={{ width: 'auto', background: 'none', color: '#999', fontSize: '26px', boxShadow: 'none', padding: 0, marginBottom: 0 }}>×</button>
                                 </div>
 
+                                <button onClick={() => scanInputRef.current && scanInputRef.current.click()} className="btn-soft" style={{ width: '100%', marginBottom: '14px', padding: '12px', fontSize: '15px' }} disabled={scanBusy}>
+                                    🧾 Σκανάρισμα απόδειξης — συμπληρώνεται μόνο του
+                                </button>
                                 {/* Expense / Income toggle */}
                                 <div className="variant-switch" style={{ marginBottom: '16px' }}>
                                     <button className={isExpense ? 'active' : ''} onClick={() => setIsExpense(true)}>❌ Έξοδο</button>
@@ -3676,6 +4508,9 @@
                                     ))}
                                 </div>
 
+                                <h3 style={{ marginBottom: '6px' }}>🏪 Κατάστημα</h3>
+                                <input type="text" value={editItem.merchant || ''} onChange={e => setEditItem({ ...editItem, merchant: e.target.value })} placeholder="(προαιρετικό)" style={{ marginBottom: '12px' }} />
+
                                 <h3 style={{ marginBottom: '6px' }}>📅 Ημερομηνία</h3>
                                 <input type="date" value={editItem.date} onChange={e => setEditItem({ ...editItem, date: e.target.value })} style={{ marginBottom: '12px' }} />
 
@@ -3686,6 +4521,175 @@
                                     <button onClick={saveEdit} className="quick-submit" style={{ flex: 1, marginTop: 0 }}>💾 Αποθήκευση</button>
                                     <button onClick={() => setEditItem(null)} style={{ flex: 0.4, background: '#f0f0f0', color: '#333', marginBottom: 0 }}>Ακύρωση</button>
                                 </div>
+                            </div>
+                        </div>
+                    )}
+
+
+                    {/* ===== v2: hidden input for receipt scan ===== */}
+                    <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={handleScanSelect} style={{ display: 'none' }} />
+
+                    {/* ===== v2: MOBILE BOTTOM NAV ===== */}
+                    <nav className="bottom-nav">
+                        <button className={activeTab === 'dashboard' ? 'on' : ''} onClick={() => { setActiveTab('dashboard'); setShowMore(false); }}><span>📊</span>Ταμπλό</button>
+                        <button className={activeTab === 'pending' ? 'on' : ''} onClick={() => { setActiveTab('pending'); setShowMore(false); }}><span>📥{pending.length > 0 && <i className="nav-badge">{pending.length}</i>}</span>Εκκρεμή</button>
+                        <button className="nav-add" onClick={() => { setShowMore(false); openFab(); }} title="Νέο έξοδο">＋</button>
+                        <button className={activeTab === 'list' ? 'on' : ''} onClick={() => { setActiveTab('list'); setShowMore(false); }}><span>📝</span>Λίστα</button>
+                        <button className={showMore || ['budgets', 'analytics', 'daily', 'monthly'].includes(activeTab) ? 'on' : ''} onClick={() => setShowMore(!showMore)}><span>☰</span>Περισσότερα</button>
+                    </nav>
+                    {showMore && (
+                        <div className="more-overlay" onClick={() => setShowMore(false)}>
+                            <div className="more-sheet" onClick={e => e.stopPropagation()}>
+                                <button onClick={() => { setActiveTab('budgets'); setShowMore(false); }}>💼 Προϋπολογισμός</button>
+                                <button onClick={() => { setActiveTab('analytics'); setShowMore(false); }}>📈 Ανάλυση</button>
+                                <button onClick={() => { setActiveTab('daily'); setShowMore(false); }}>📅 Ημερήσια</button>
+                                <button onClick={() => { setActiveTab('monthly'); setShowMore(false); }}>📆 Μηνιαία</button>
+                                <button onClick={() => { setShowMore(false); scanInputRef.current && scanInputRef.current.click(); }}>🧾 Σκανάρισμα απόδειξης</button>
+                                <button onClick={() => { setShowMore(false); setPasteOpen(true); }}>📋 Επικόλληση SMS</button>
+                                <button onClick={() => { setShowMore(false); setShowSettings(true); }}>⚙️ Ρυθμίσεις</button>
+                                <button onClick={() => { setShowMore(false); setDarkMode(!darkMode); }}>{darkMode ? '☀️ Φωτεινό' : '🌙 Σκοτεινό'}</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ===== v2: PASTE SMS ===== */}
+                    {pasteOpen && (
+                        <div className="fab-overlay" style={{ alignItems: 'center', padding: '20px' }} onClick={() => setPasteOpen(false)}>
+                            <div className="fab-sheet" style={{ borderRadius: '16px', maxWidth: '560px' }} onClick={e => e.stopPropagation()}>
+                                <div className="sheet-head"><h2>📋 Επικόλληση SMS</h2><button className="x" onClick={() => setPasteOpen(false)}>×</button></div>
+                                <p className="hint">Αντέγραψε ένα ή περισσότερα SMS της τράπεζας (ένα κενό διάστημα γραμμής ανάμεσα) και πάτα «Στα Εκκρεμή».</p>
+                                <textarea value={pasteText} onChange={e => setPasteText(e.target.value)} placeholder="π.χ. Purchase of EUR 23.45 at ALPHAMEGA on 03/12/2026 with card ending 1234" style={{ minHeight: '140px' }}></textarea>
+                                <button className="quick-submit" onClick={importPastedSms}>📥 Στα Εκκρεμή</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ===== v2: SETTINGS ===== */}
+                    {showSettings && (
+                        <div className="fab-overlay" style={{ alignItems: 'center', padding: '20px' }} onClick={() => setShowSettings(false)}>
+                            <div className="fab-sheet settings-sheet" onClick={e => e.stopPropagation()}>
+                                <div className="sheet-head"><h2>⚙️ Ρυθμίσεις</h2><button className="x" onClick={() => setShowSettings(false)}>×</button></div>
+                                <div className="variant-switch set-tabs">
+                                    {[['sms', '📩 SMS'], ['ai', '🧾 Αποδείξεις'], ['rules', '🧠 Κανόνες'], ['rec', '🔁 Πάγια'], ['cards', '💳 Κάρτες'], ['look', '🎨 Εμφάνιση']].map(([k, l]) => (
+                                        <button key={k} className={settingsTab === k ? 'active' : ''} onClick={() => setSettingsTab(k)}>{l}</button>
+                                    ))}
+                                </div>
+
+                                {settingsTab === 'sms' && (
+                                    <div>
+                                        <label className="lbl">Αρχείο SMS στο Dropbox (μέσα στον φάκελο Apps/Family XP)</label>
+                                        <input type="text" value={smsPath} onChange={e => { setSmsPath(e.target.value); localStorage.setItem('sms_inbox_path', e.target.value); }} />
+                                        <label className="lbl">Αυτόματος έλεγχος κάθε (ώρες)</label>
+                                        <input type="number" min="1" step="1" value={smsEveryHours} onChange={e => { const v = Math.max(1, parseFloat(e.target.value) || 6); setSmsEveryHours(v); localStorage.setItem('sms_every_hours', String(v)); }} />
+                                        <button className="btn-soft" style={{ marginTop: '6px' }} onClick={() => checkSmsInbox(false)}>{smsChecking ? '⏳' : '📩 Έλεγχος τώρα'}</button>
+                                        <details className="howto" open={!smsLastCheck}>
+                                            <summary>📱 Πώς στήνεται στο Android (μία φορά)</summary>
+                                            <ol>
+                                                <li>Εγκατάσταση <b>MacroDroid</b> και <b>Autosync for Dropbox (Dropsync)</b> από το Play Store.</li>
+                                                <li>Dropsync: σύνδεση με Dropbox → νέο ζεύγος φακέλων: κινητό <code>FamilyXP</code> ↔ Dropbox <code>/Apps/Family XP/sms</code>, τρόπος <b>Upload only</b>.</li>
+                                                <li>MacroDroid → νέο Macro. Trigger: <b>SMS Received</b> → αποστολείς: τα ονόματα των τραπεζών (π.χ. BankofCyprus, Eurobank, AlphaBank).</li>
+                                                <li>Action: <b>Write to File</b> → φάκελος <code>FamilyXP</code>, αρχείο <code>sms_inbox.txt</code>, <b>Append</b>. Κείμενο: <code>ΑΠΟΣΤΟΛΕΑΣ|||ΗΜΕΡΟΜΗΝΙΑ|||ΚΕΙΜΕΝΟ SMS#END#</code> — τα τρία κεφαλαία τα βάζεις από το κουμπί magic text (αποστολέας SMS, ημερομηνία/ώρα, κείμενο SMS). Τα <code>|||</code> και <code>#END#</code> γράφονται όπως είναι.</li>
+                                                <li>Αφήνεις το MacroDroid να τρέχει (εξαίρεση από εξοικονόμηση μπαταρίας). Τέλος — κάθε νέο SMS πάει στο Dropbox και το app το φέρνει στα Εκκρεμή.</li>
+                                            </ol>
+                                        </details>
+                                        <label className="lbl">🧪 Δοκιμή αναγνώρισης SMS</label>
+                                        <textarea value={smsTest} onChange={e => setSmsTest(e.target.value)} placeholder="Επικόλλησε ένα SMS για να δεις τι καταλαβαίνει το app" style={{ minHeight: '80px' }}></textarea>
+                                        {smsTestResult.map(({ r, p }, i) => (
+                                            <div key={i} className="test-res">
+                                                {p.skip ? <span>⏭️ Αγνοείται ({p.skip === 'otp' ? 'κωδικός OTP' : p.skip === 'declined' ? 'απορρίφθηκε' : 'δεν είναι κίνηση'})</span> : (
+                                                    <span>{p.type === 'income' ? '💚' : '❌'} <b>€{p.amount.toFixed(2)}</b> · 🏪 {p.merchant || '—'} · 📅 {p.date || 'σήμερα'} · 💳 {p.card || '—'} · 🏦 {p.bank || '—'} → <b>{suggestFor(p.merchant, p.card, p.type).category}</b></span>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {settingsTab === 'ai' && (
+                                    <div>
+                                        <label className="lbl">Claude API key (μένει μόνο σε αυτή τη συσκευή)</label>
+                                        <input type="password" value={claudeKey} onChange={e => { setClaudeKey(e.target.value); localStorage.setItem('claude_api_key', e.target.value.trim()); }} placeholder="sk-ant-..." autoComplete="off" />
+                                        <label className="lbl">Μοντέλο</label>
+                                        <select value={claudeModel} onChange={e => { setClaudeModel(e.target.value); localStorage.setItem('claude_model', e.target.value); }}>
+                                            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (προτεινόμενο)</option>
+                                            <option value="claude-haiku-5-5">Claude Haiku 5.5 (φθηνότερο)</option>
+                                            <option value="claude-opus-5-5">Claude Opus 5.5 (ακριβέστερο)</option>
+                                        </select>
+                                        <p className="hint">Το key το βγάζεις από το console.anthropic.com → API Keys. Η φωτογραφία πάει στο Claude μόνο για την ανάγνωση· η απόδειξη αποθηκεύεται στο Dropbox σου.</p>
+                                        <button className="btn-soft" onClick={() => { setShowSettings(false); scanInputRef.current && scanInputRef.current.click(); }}>🧾 Δοκιμή με απόδειξη</button>
+                                    </div>
+                                )}
+
+                                {settingsTab === 'rules' && (
+                                    <div>
+                                        <p className="hint">Το app μαθαίνει κάθε φορά που εγκρίνεις: κατάστημα → κατηγορία & άτομο. Εδώ τα διορθώνεις ή τα σβήνεις.</p>
+                                        {Object.keys(rules).length === 0 && <div className="empty-mini">Κανένας κανόνας ακόμα.</div>}
+                                        {Object.entries(rules).sort((a, b) => a[0].localeCompare(b[0])).map(([k, r]) => (
+                                            <div key={k} className="rule-row">
+                                                <span className="rule-k" title={r.label}>{k}</span>
+                                                <select value={r.category} onChange={e => setRules(prev => ({ ...prev, [k]: { ...r, category: e.target.value } }))}>
+                                                    {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                                </select>
+                                                <select value={r.person || 'family'} onChange={e => setRules(prev => ({ ...prev, [k]: { ...r, person: e.target.value } }))}>
+                                                    {PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                                                </select>
+                                                <button className="btn-no sm" onClick={() => setRules(prev => { const n = { ...prev }; delete n[k]; return n; })}>✕</button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {settingsTab === 'rec' && (
+                                    <div>
+                                        <p className="hint">Κάθε μήνα, από τη μέρα που ορίζεις, το πάγιο μπαίνει στα Εκκρεμή για έγκριση.</p>
+                                        {recurring.map(r => (
+                                            <div key={r.id} className="rule-row">
+                                                <label className="chk"><input type="checkbox" checked={r.active} onChange={e => setRecurring(prev => prev.map(x => x.id === r.id ? { ...x, active: e.target.checked } : x))} /></label>
+                                                <span className="rule-k">{r.note || r.category}</span>
+                                                <span>€{Number(r.amount).toFixed(2)}</span>
+                                                <span>{r.category}</span>
+                                                <span>{personName(r.person)}</span>
+                                                <span>κάθε {r.day}η</span>
+                                                <button className="btn-no sm" onClick={() => setRecurring(prev => prev.filter(x => x.id !== r.id))}>✕</button>
+                                            </div>
+                                        ))}
+                                        <div className="rec-form">
+                                            <input type="text" placeholder="Περιγραφή (π.χ. Ενοίκιο)" value={newRec.note} onChange={e => setNewRec({ ...newRec, note: e.target.value })} />
+                                            <input type="number" inputMode="decimal" placeholder="€" value={newRec.amount} onChange={e => setNewRec({ ...newRec, amount: e.target.value })} />
+                                            <select value={newRec.category} onChange={e => setNewRec({ ...newRec, category: e.target.value })}>{EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                                            <select value={newRec.person} onChange={e => setNewRec({ ...newRec, person: e.target.value })}>{PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                                            <input type="number" min="1" max="31" placeholder="Μέρα" value={newRec.day} onChange={e => setNewRec({ ...newRec, day: e.target.value })} />
+                                            <button className="btn-ok" onClick={addRecurring}>➕ Προσθήκη</button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {settingsTab === 'cards' && (
+                                    <div>
+                                        <p className="hint">Ποια κάρτα είναι ποιου — έτσι τα SMS χρεώνονται αυτόματα στο σωστό άτομο.</p>
+                                        {Object.entries(cards).map(([l4, c]) => (
+                                            <div key={l4} className="rule-row">
+                                                <span className="rule-k">•••• {l4}</span>
+                                                <span>{c.label}</span>
+                                                <select value={c.person} onChange={e => setCards(prev => ({ ...prev, [l4]: { ...c, person: e.target.value } }))}>{PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                                                <button className="btn-no sm" onClick={() => setCards(prev => { const n = { ...prev }; delete n[l4]; return n; })}>✕</button>
+                                            </div>
+                                        ))}
+                                        <div className="rec-form">
+                                            <input type="text" inputMode="numeric" maxLength="4" placeholder="4 τελευταία ψηφία" value={newCard.last4} onChange={e => setNewCard({ ...newCard, last4: e.target.value })} />
+                                            <input type="text" placeholder="Όνομα (π.χ. BoC Visa)" value={newCard.label} onChange={e => setNewCard({ ...newCard, label: e.target.value })} />
+                                            <select value={newCard.person} onChange={e => setNewCard({ ...newCard, person: e.target.value })}>{PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                                            <button className="btn-ok" onClick={addCard}>➕ Προσθήκη</button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {settingsTab === 'look' && (
+                                    <div>
+                                        <label className="chk-line"><input type="checkbox" checked={darkMode} onChange={e => setDarkMode(e.target.checked)} /> 🌙 Σκοτεινό θέμα</label>
+                                        <p className="hint">Στο κινητό: μενού του browser → «Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη» για να ανοίγει σαν κανονικό app.</p>
+                                        <p className="hint">Έκδοση: {APP_VERSION}</p>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
@@ -3719,13 +4723,9 @@
 
         ReactDOM.createRoot(document.getElementById('root')).render(<ExpenseTracker />);
     </script>
-
     <script>
-        // Register service worker for PWA (installable + offline shell)
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
-            });
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
         }
     </script>
 </body>
