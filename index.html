@@ -1149,6 +1149,19 @@
         .chk input, .chk-line input { width: auto; margin: 0 6px 0 0; }
         .chk-line { display: flex; align-items: center; font-size: 15px; margin: 8px 0; cursor: pointer; }
         .bottom-nav { display: none; }
+        .tx-cards { display: none; }
+        .tx-day { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.4px; padding: 14px 4px 6px; }
+        .tx-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 12px; background: #fafbff; margin-bottom: 8px; border-left: 4px solid #f44336; cursor: pointer; }
+        .tx-card.income { border-left-color: #4caf50; }
+        .tx-card:active { background: #eef1ff; }
+        .tx-main { min-width: 0; flex: 1; }
+        .tx-cat { font-weight: 700; font-size: 15px; color: #333; }
+        .tx-meta { font-size: 12px; color: #888; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-side { text-align: right; flex-shrink: 0; font-weight: 800; font-size: 16px; }
+        .tx-acts { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; }
+        .tx-acts button { width: auto; background: none; box-shadow: none; padding: 2px 4px; margin: 0; font-size: 15px; }
+        body.dark-mode .tx-card { background: #1e1e33; }
+        body.dark-mode .tx-cat { color: #eee; }
         .more-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 1400; }
         .more-sheet { position: absolute; left: 10px; right: 10px; bottom: 78px; background: #fff; border-radius: 16px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; box-shadow: 0 -8px 30px rgba(0,0,0,0.2); }
         .more-sheet button { background: #f5f6ff; color: #333; box-shadow: none; margin: 0; padding: 14px 10px; font-size: 14px; border-radius: 12px; text-align: left; }
@@ -1172,6 +1185,12 @@
             .list-filters { grid-template-columns: 1fr 1fr 1fr; }
             .rec-form { grid-template-columns: 1fr 1fr; }
             .set-tabs { grid-template-columns: repeat(3, 1fr); }
+            html, body { overflow-x: hidden; max-width: 100%; }
+            .tx-cards { display: block; }
+            .tab-list .top-stats { display: none !important; }
+            .tx-table { display: none !important; }
+            .card table { display: block; max-width: 100%; overflow-x: auto; }
+            .card, .chart-card { max-width: 100%; overflow-x: hidden; }
             .top-stats { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-bottom: 18px !important; }
             .stat-card { padding: 14px !important; }
             .stat-value { font-size: 24px !important; }
@@ -1230,7 +1249,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2 · 2026-12-04';
+        const APP_VERSION = 'v2.1 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1242,9 +1261,9 @@
         // Cyprus merchants -> category (checked before the generic keyword matcher)
         const CY_MERCHANT_HINTS = {
             'Σούπερμάρκετ': ['alphamega', 'lidl', 'sklavenitis', 'σκλαβενιτ', 'metro super', 'papantoniou', 'παπαντωνιου', 'athienitis', 'αθηαινιτ', 'carrefour', 'supermarket', 'super market', 'minimarket', 'mini market', 'kiosk market', 'smart market', 'philippou'],
-            'Βενζίνη': ['petrolina', 'eko ', 'esso', 'totalenergies', 'total ', 'shell', 'agip', 'staroil', 'fuel', 'petrol', 'gas station', 'πρατηρ'],
+            'Βενζίνη': ['ramoil', 'petrolina', 'eko ', 'esso', 'totalenergies', 'total ', 'shell', 'agip', 'staroil', 'fuel', 'petrol', 'gas station', 'πρατηρ'],
             'Wolt': ['wolt', 'foody', 'bolt food', 'efood'],
-            'Φούρνος': ['bakery', 'φουρν', 'zorbas', 'ζορμπας', 'artopoiia', 'αρτοποι'],
+            'Φούρνος': ['baker', 'bakeries', 'paul ', 'φουρν', 'zorbas', 'ζορμπας', 'artopoiia', 'αρτοποι'],
             'Φάρμακα': ['pharm', 'φαρμακ'],
             'Κινητό': ['cyta', 'epic', 'primetel', 'cablenet'],
             'Ρεύμα': ['eac', 'αηκ', 'electricity authority'],
@@ -1314,10 +1333,86 @@
             .replace(/\s+/g, ' ')
             .trim();
 
+
+        // Merchant Category Code (MCC, e.g. "5541" in bank SMS) -> category
+        const MCC_CATEGORY = {
+            '5541': 'Βενζίνη', '5542': 'Βενζίνη', '5983': 'Βενζίνη',
+            '5411': 'Σούπερμάρκετ', '5412': 'Σούπερμάρκετ', '5499': 'Σούπερμάρκετ', '5422': 'Σούπερμάρκετ', '5451': 'Σούπερμάρκετ',
+            '5462': 'Φούρνος', '5441': 'Φούρνος',
+            '5812': 'Έξοδος', '5813': 'Έξοδος', '5814': 'Έξοδος',
+            '5912': 'Φάρμακα', '8062': 'Health Care', '8011': 'Health Care', '8021': 'Health Care', '8099': 'Health Care', '8071': 'Health Care',
+            '4814': 'Κινητό', '4899': 'Ίντερνετ', '4900': 'Ρεύμα',
+            '5651': 'Ρούχα', '5691': 'Ρούχα', '5699': 'Ρούχα', '5621': 'Ρούχα', '5611': 'Ρούχα', '5661': 'Παπούτσια',
+            '7538': 'Σέρβις Αυτοκινήτου', '7542': 'Σέρβις Αυτοκινήτου', '5533': 'Σέρβις Αυτοκινήτου', '7531': 'Σέρβις Αυτοκινήτου',
+            '4511': 'Ταξίδια', '7011': 'Ταξίδια', '4722': 'Ταξίδια', '3000': 'Ταξίδια'
+        };
+
+        // Greek bank SMS often mix Latin look-alike letters inside Greek words (e.g. "KAPTA", "ΣTIΣ").
+        // fold(): same length as the input, upper-case, accents removed, Latin look-alikes -> Greek.
+        const LAT2GR = { A: 'Α', B: 'Β', E: 'Ε', H: 'Η', I: 'Ι', K: 'Κ', M: 'Μ', N: 'Ν', O: 'Ο', P: 'Ρ', T: 'Τ', X: 'Χ', Y: 'Υ', Z: 'Ζ' };
+        const GR_ACC = { 'Ά': 'Α', 'Έ': 'Ε', 'Ή': 'Η', 'Ί': 'Ι', 'Ϊ': 'Ι', 'Ό': 'Ο', 'Ύ': 'Υ', 'Ϋ': 'Υ', 'Ώ': 'Ω', 'ΐ': 'Ι', 'ΰ': 'Υ', 'ς': 'Σ' };
+        const foldGr = (s) => Array.from(s).map(ch => {
+            const u = ch === 'ς' ? 'Σ' : (ch.toUpperCase().length === 1 ? ch.toUpperCase() : ch);
+            return LAT2GR[u] || GR_ACC[u] || GR_ACC[ch] || u;
+        }).join('');
+
+        // Exact formats of Jimmy's two accounts (Dec 2026). Run before the generic parser.
+        const parseKnownFormats = (t) => {
+            const G = foldGr(t);           // for Greek keywords
+            const U = t.toUpperCase();     // for Latin words (VISA, EUR, PURCHASE)
+            if (G.length !== t.length) return null;
+            const amtOf = () => {
+                const m = U.match(/(?:EUR|€)\s?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})|\d+(?:[.,]\d{1,2})?)/);
+                return m ? parseMoney(m[1]) : null;
+            };
+            const dateOf = () => {
+                const m = t.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+                return m ? isoFromDMY(m[1], m[2], m[3]) : null;
+            };
+            // 1) "H KAPTA ΣAΣ VISA2004 EXEI XPHΣIMOΠOIHΘEI ΣTO <MERCHANT> ΣTIΣ 04/12/2026, 08:14 ΓIA TO ENΔEIKTIKO ΠOΣO €3,70."
+            const r1 = new RegExp('ΚΑΡΤΑ ΣΑΣ (\\S+) ΕΧΕΙ ΧΡΗΣΙΜΟΠΟΙΗΘΕΙ ΣΤΟ (.+?) ΣΤΙΣ \\d', 'd');
+            const m1 = G.match(r1);
+            if (m1) {
+                const cardTok = t.slice(m1.indices[1][0], m1.indices[1][1]);
+                const merchant = t.slice(m1.indices[2][0], m1.indices[2][1]).trim();
+                const amount = amtOf();
+                if (!amount) return { skip: 'noamount' };
+                return { amount, type: 'expense', merchant, card: (cardTok.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: cardTok, date: dateOf(), bank: '', mcc: '' };
+            }
+            // 2) "O ΛOΓ/ΣMOΣ XXXX183234 (INNA+DIMITRIS) XPEΩΘHKE ME TO ΠOΣO TΩN EUR 40,00 ΣTIΣ ... ΠEPIΓPAΦH: ΣYNAΛΛAΓH ME KAPTA PURCHASE CY 5541 RAMOIL ANGLANTZIA 35"
+            const r2 = new RegExp('ΛΟΓ\\/?ΣΜΟΣ (\\S+)(?: \\(([^)]*)\\))? (ΧΡΕΩΘΗΚΕ|ΠΙΣΤΩΘΗΚΕ)', 'd');
+            const m2 = G.match(r2);
+            if (m2) {
+                const acc = t.slice(m2.indices[1][0], m2.indices[1][1]);
+                const holders = m2.indices[2] ? t.slice(m2.indices[2][0], m2.indices[2][1]) : '';
+                const isCredit = m2[3] === 'ΠΙΣΤΩΘΗΚΕ';
+                const amount = amtOf();
+                if (!amount) return { skip: 'noamount' };
+                let merchant = '', mcc = '';
+                const di = G.search(/ΠΕΡΙΓΡΑΦΗ\s*:/);
+                if (di >= 0) {
+                    let desc = t.slice(di).replace(/^\S+\s*:\s*/, '');
+                    let dG = foldGr(desc);
+                    const strip = (re) => { const mm = dG.match(re); if (mm && mm.index === 0) { desc = desc.slice(mm[0].length); dG = dG.slice(mm[0].length); } };
+                    strip(/^ΣΥΝΑΛΛΑΓΗ ΜΕ ΚΑΡΤΑ\s*/);
+                    strip(/^(PURCHASE|ΡURCΗΑSΕ|REFUND|RΕFUΝD|ATM|ΑΤΜ|E-?COMMERCE)\s*/);
+                    strip(/^(CY|CΥ|[A-Z]{2})\s+(?=\d{4}\b)/);
+                    const mc = desc.match(/^(\d{4})\s+/);
+                    if (mc) { mcc = mc[1]; desc = desc.slice(mc[0].length); }
+                    merchant = desc.trim();
+                }
+                return { amount, type: isCredit ? 'income' : 'expense', merchant, card: (acc.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: holders ? `${acc} (${holders})` : acc, date: dateOf(), bank: '', mcc };
+            }
+            return null;
+        };
+
         // Parse one bank SMS. Returns {skip} or {amount, type, merchant, card, date, bank}
         const parseBankSms = (message, sender) => {
             const t = (message || '').replace(/\s+/g, ' ').trim();
             if (!t) return { skip: 'empty' };
+            if (/(otp|one[- ]?time|verification code|passcode)/i.test(t)) return { skip: 'otp' };
+            const known = parseKnownFormats(t);
+            if (known) return known;
             const bankHit = SMS_BANKS.find(b => b.re.test(sender || '') || b.re.test(t));
             const looksLikeTx = /(purchase|αγορ(α|ά)|χρ(ε|έ)ωσ|debit|transaction|συναλλαγ|payment|πληρωμ|ανάληψ|αναληψ|withdraw|atm|pos|e-?commerce|card|κ(α|ά)ρτα)/i.test(t);
             if (/(otp|one[- ]?time|verification code|passcode|κωδικ(ό|ο)ς (μιας|επιβεβαί|επιβεβαι|ασφαλ)|μοναδικ(ό|ο)ς κωδικ|3d ?secure code|\bpin\b)/i.test(t) ) return { skip: 'otp' };
@@ -2158,7 +2253,7 @@
             const personName = (id) => PEOPLE.find(p => p.id === id)?.name || id || '—';
 
             // Suggest category/person for a merchant: learned rule -> Cyprus hint -> keyword -> fallback
-            const suggestFor = (merchant, card, type = 'expense') => {
+            const suggestFor = (merchant, card, type = 'expense', mcc = '') => {
                 const key = merchantKey(merchant);
                 const st = stateRef.current;
                 const cardInfo = card && st.cards ? st.cards[card] : null;
@@ -2173,16 +2268,23 @@
                 }
                 const hint = hintCategory(merchant);
                 if (hint) return { category: hint, person, by: 'hint' };
+                if (mcc && MCC_CATEGORY[mcc]) return { category: MCC_CATEGORY[mcc], person, by: 'hint' };
                 const kw = matchCategory(merchant);
                 if (kw) return { category: kw, person, by: 'keyword' };
                 return { category: 'Διάφορα', person, by: 'none' };
             };
 
             // Same amount (±0.05) within ±3 days -> probable duplicate
-            const findDup = (amount, date, excludeId, pool) => {
+            const findDup = (amount, date, excludeId, pool, merchant) => {
                 if (!amount || !date) return null;
                 const t0 = new Date(date).getTime();
-                const near = (x) => x && Math.abs((x.amount || 0) - amount) <= 0.05 && Math.abs(new Date(x.date).getTime() - t0) <= 3 * 86400000;
+                const k0 = merchantKey(merchant);
+                const sameShop = (x) => {
+                    const k1 = merchantKey(x.merchant);
+                    if (!k0 || !k1) return true; // not enough info -> treat as possible duplicate
+                    return k0.includes(k1) || k1.includes(k0) || k0.split(' ')[0] === k1.split(' ')[0];
+                };
+                const near = (x) => x && Math.abs((parseFloat(x.amount) || 0) - amount) <= 0.05 && Math.abs(new Date(x.date).getTime() - t0) <= 2 * 86400000 && sameShop(x);
                 const st = stateRef.current;
                 const list = pool || [...st.expenses, ...st.pending];
                 const hit = list.find(x => x.id !== excludeId && near(x));
@@ -2199,7 +2301,7 @@
                 // duplicate flags (vs approved expenses, other pending and each other)
                 const pool = [...st.expenses, ...st.pending];
                 fresh.forEach(it => {
-                    if (it.type === 'expense' && !it.dupOf) it.dupOf = findDup(it.amount, it.date, it.id, pool);
+                    if (it.type === 'expense' && !it.dupOf) it.dupOf = findDup(parseFloat(it.amount), it.date, it.id, pool, it.merchant);
                     pool.push(it);
                 });
                 setPending(prev => [...fresh.filter(f => !prev.some(p => p.id === f.id)), ...prev]);
@@ -2210,7 +2312,7 @@
             const smsToPending = (rec, fallbackDate) => {
                 const p = parseBankSms(rec.message, rec.sender);
                 if (p.skip) return { skip: p.skip };
-                const sug = suggestFor(p.merchant, p.card, p.type);
+                const sug = suggestFor(p.merchant, p.card, p.type, p.mcc);
                 let when = p.date;
                 if (!when && rec.when) {
                     const wm = rec.when.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
@@ -2230,6 +2332,8 @@
                     suggestedBy: sug.by,
                     note: '',
                     card: p.card,
+                    cardLabel: p.cardLabel || '',
+                    mcc: p.mcc || '',
                     bank: p.bank,
                     raw: rec.message,
                     receipt: null,
@@ -3341,7 +3445,7 @@
                         </div>
                     </div>
 
-                    <div className="main-content">
+                    <div className={`main-content tab-${activeTab}`}>
                         {message && (
                             <div className={`toast ${message.type}`}>
                                 {message.type === 'success' ? '✅' : message.type === 'error' ? '⚠️' : 'ℹ️'}
@@ -3445,7 +3549,7 @@
                                 {pending.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(p => (
                                     <div key={p.id} className={`pend-card ${p.dupOf ? 'dup' : ''} ${p.type === 'income' ? 'inc' : ''}`}>
                                         <div className="pend-top">
-                                            <span className="pend-src">{p.source === 'sms' ? '📩 SMS' : p.source === 'receipt' ? '🧾 Απόδειξη' : p.source === 'recurring' ? '🔁 Πάγιο' : '📋'}{p.bank ? ' · ' + p.bank : ''}{p.card ? ' · ••' + p.card : ''}</span>
+                                            <span className="pend-src">{p.source === 'sms' ? '📩 SMS' : p.source === 'receipt' ? '🧾 Απόδειξη' : p.source === 'recurring' ? '🔁 Πάγιο' : '📋'}{p.bank ? ' · ' + p.bank : ''}{p.cardLabel ? ' · ' + p.cardLabel : p.card ? ' · ••' + p.card : ''}{p.mcc ? ' · MCC ' + p.mcc : ''}</span>
                                             <span className="pend-sug">{p.suggestedBy === 'rule' ? '🧠 από κανόνα' : p.suggestedBy === 'ai' ? '🤖 AI' : p.suggestedBy === 'hint' || p.suggestedBy === 'keyword' ? '💡 πρόταση' : ''}</span>
                                         </div>
                                         {p.dupOf && <div className="pend-warn">⚠️ Πιθανό διπλό: υπάρχει ίδιο ποσό κοντινή μέρα. Έλεγξε πριν το εγκρίνεις.</div>}
@@ -4210,7 +4314,41 @@
                                     <span>Υπόλοιπο: <strong className={listTotal >= 0 ? 'amount-positive' : 'amount-negative'}>€{listTotal.toFixed(2)}</strong></span>
                                 </div>
 
-                                <table>
+                                <div className="tx-cards">
+                                    {listData.map((trans, i) => {
+                                        const d = trans.date;
+                                        const showDay = i === 0 || listData[i - 1].date !== d;
+                                        const dayTotal = showDay ? listData.filter(t => t.date === d).reduce((s, t) => t.type === 'expense' ? s - t.amount : s + t.amount, 0) : 0;
+                                        return (
+                                            <React.Fragment key={trans.id}>
+                                                {showDay && (
+                                                    <div className="tx-day">
+                                                        <span>{new Date(d).toLocaleDateString('el-GR', { weekday: 'short', day: '2-digit', month: 'short' })}</span>
+                                                        <span className={dayTotal >= 0 ? 'amount-positive' : 'amount-negative'}>€{dayTotal.toFixed(2)}</span>
+                                                    </div>
+                                                )}
+                                                <div className={`tx-card ${trans.type}`} onClick={() => setEditItem({ ...trans })}>
+                                                    <div className="tx-main">
+                                                        <div className="tx-cat">{trans.category}</div>
+                                                        <div className="tx-meta">
+                                                            {trans.source === 'sms' ? '📩 ' : trans.source === 'receipt' ? '🧾 ' : trans.source === 'recurring' ? '🔁 ' : ''}
+                                                            {trans.merchant || trans.note || ''}{(trans.merchant || trans.note) ? ' · ' : ''}{PEOPLE.find(p => p.id === trans.person)?.name || '-'}{trans.card ? ' · ••' + trans.card : ''}
+                                                        </div>
+                                                    </div>
+                                                    <div className="tx-side">
+                                                        <div className={trans.type === 'expense' ? 'amount-negative' : 'amount-positive'}>{trans.type === 'expense' ? '−' : '+'}€{trans.amount.toFixed(2)}</div>
+                                                        <div className="tx-acts" onClick={e => e.stopPropagation()}>
+                                                            {trans.receipt && <button onClick={() => viewReceipt(trans.receipt)} title="Απόδειξη">📎</button>}
+                                                            <button onClick={() => confirmDelete(trans)} title="Διαγραφή">🗑️</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </React.Fragment>
+                                        );
+                                    })}
+                                </div>
+
+                                <table className="tx-table">
                                     <thead>
                                         <tr>
                                             <th>Ημερομηνία</th>
@@ -4252,7 +4390,7 @@
                     {/* ===== FLOATING QUICK-ADD BUTTON ===== */}
                     {/* ===== UNDO DELETE TOAST ===== */}
                     {undoDelete && (
-                        <div style={{ position: 'fixed', bottom: '28px', left: '50%', transform: 'translateX(-50%)', zIndex: 2500, background: '#1a1a2e', color: 'white', padding: '12px 18px', borderRadius: '12px', boxShadow: '0 8px 28px rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', gap: '14px', maxWidth: '90vw' }}>
+                        <div style={{ position: 'fixed', bottom: window.innerWidth <= 768 ? '92px' : '28px', left: '50%', transform: 'translateX(-50%)', zIndex: 2500, background: '#1a1a2e', color: 'white', padding: '12px 18px', borderRadius: '12px', boxShadow: '0 8px 28px rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', gap: '14px', maxWidth: '90vw' }}>
                             <span style={{ fontSize: '14px' }}>🗑️ Διαγράφηκε: {undoDelete.item.category} €{undoDelete.item.amount.toFixed(2)}</span>
                             <button onClick={doUndoDelete} style={{ width: 'auto', background: '#667eea', padding: '6px 16px', fontSize: '13px', fontWeight: 700, marginBottom: 0 }}>↩️ Undo</button>
                         </div>

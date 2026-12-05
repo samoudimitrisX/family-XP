@@ -1,5 +1,5 @@
 // Family XP service worker — offline app shell. Data (Dropbox, Claude API) is never cached.
-const CACHE = 'fxp-v2-2026-12-04';
+const CACHE = 'fxp-v2-1-2026-12-05';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const SKIP = ['dropboxapi.com', 'dropbox.com', 'api.anthropic.com'];
 
