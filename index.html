@@ -1279,7 +1279,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.4 · 2026-12-05';
+        const APP_VERSION = 'v2.5 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -2472,7 +2472,23 @@
                 if (smsChecking) return;
                 setSmsChecking(true);
                 try {
-                    const text = await dbxDownloadText(smsPath);
+                    // read EVERY file in the SMS folder (robust to typos in the file name, e.g. "sms_inbox. txt")
+                    const folder = smsPath.replace(/\/[^\/]*$/, '') || '/sms';
+                    let paths = [smsPath];
+                    try {
+                        let token = await getToken();
+                        const ls = (tok) => fetch('https://api.dropboxapi.com/2/files/list_folder', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ path: folder }) });
+                        let r = await ls(token);
+                        if (r.status === 401) { token = await refreshDropboxToken(); r = await ls(token); }
+                        if (r.ok) {
+                            const j = await r.json();
+                            const files = (j.entries || []).filter(e => e['.tag'] === 'file' && e.size > 0 && e.size < 5000000).map(e => e.path_lower);
+                            if (files.length) paths = files;
+                        }
+                    } catch (e) { console.warn('list sms folder', e); }
+                    const parts = [];
+                    for (const pth of paths) { const t = await dbxDownloadText(pth); if (t !== null) parts.push(t); }
+                    const text = parts.length ? parts.join('\n') : null;
                     const now = Date.now();
                     localStorage.setItem('sms_last_check', String(now));
                     setSmsLastCheck(now);
