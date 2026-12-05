@@ -1219,6 +1219,32 @@
         .pend-receipt label { display: block; font-size: 11px; color: #888; margin: 0 0 3px; font-weight: 600; text-transform: uppercase; }
         .pend-thumb { width: 74px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; cursor: zoom-in; flex-shrink: 0; }
         .pend-items { min-height: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 0 !important; padding: 8px !important; }
+        .items-box { margin-top: 10px; background: #f6f8ff; border-radius: 12px; padding: 10px; }
+        .items-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+        .items-head .pend-thumb { width: 54px; height: 76px; }
+        .items-title { font-weight: 700; font-size: 14px; } .items-title span { color: #999; font-weight: 500; }
+        .items-sum { font-size: 13px; color: #555; margin-top: 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .btn-soft.sm { padding: 4px 10px; font-size: 12px; }
+        .item-row { display: grid; grid-template-columns: 26px 1fr 76px 28px; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .item-row input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+        .item-row input[type=text] { margin: 0; padding: 7px 8px; font-size: 13px; }
+        .item-row.off input[type=text] { opacity: 0.45; text-decoration: line-through; }
+        .item-row.add { grid-template-columns: 26px 1fr 76px auto; }
+        .item-row.add span { text-align: center; color: #667eea; font-weight: 800; }
+        .x-mini { width: 28px; height: 28px; padding: 0; margin: 0; background: none; color: #c62828; box-shadow: none; font-size: 14px; }
+        .lib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .lib-chips button { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; background: #fff; color: #4a56c9; border: 1px solid #d6dbff; box-shadow: none; border-radius: 14px; }
+        .pagia-row { display: grid; grid-template-columns: 34px 1fr 86px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .pagia-row .tick { width: 30px; height: 30px; padding: 0; margin: 0; border-radius: 8px; background: #fff; border: 2px solid #c5cae9; box-shadow: none; font-size: 16px; color: #2e9d5b; }
+        .pagia-row.paid .tick { background: #2e9d5b; border-color: #2e9d5b; color: #fff; }
+        .pagia-row .nm { font-weight: 700; font-size: 14px; } .pagia-row .sub { font-size: 12px; color: #999; }
+        .pagia-row.paid .nm { color: #2e9d5b; }
+        .pagia-row input { margin: 0; padding: 7px 8px; font-size: 14px; text-align: right; }
+        .pagia-row .amt-paid { text-align: right; font-weight: 800; color: #2e9d5b; }
+        .pagia-sum { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #666; margin-top: 10px; }
+        .copied-badge { display: inline-block; font-size: 10px; background: #e8f5e9; color: #2e7d32; border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-weight: 700; }
+        body.dark-mode .items-box { background: #1b1b2e; }
+        body.dark-mode .lib-chips button, body.dark-mode .pagia-row .tick { background: #22223a; border-color: #3a3a55; }
 
         .menu-backdrop { position: fixed; inset: 0; z-index: 250; }
     </style>
@@ -1253,7 +1279,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.3 · 2026-12-05';
+        const APP_VERSION = 'v2.4 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1632,6 +1658,9 @@
             const [recurring, setRecurring] = useState([]);      // [{id, amount, category, person, note, day, active, lastGenerated}] (synced)
             const [seenIds, setSeenIds] = useState([]);          // ids already ingested (sms/receipt/recurring) (synced)
             const [cards, setCards] = useState({});              // last4 -> {person, label} (synced)
+            const [itemLib, setItemLib] = useState({});          // item name -> {n, last} learned from receipts (synced)
+            const [recDraft, setRecDraft] = useState({});        // 'recId@YYYY-MM' -> edited amount before ticking
+            const [itemDraft, setItemDraft] = useState({});      // pendingId -> {name, amount} for the add-item row
             const [showSettings, setShowSettings] = useState(false);
             const [settingsTab, setSettingsTab] = useState('sms');
             const [showMore, setShowMore] = useState(false);
@@ -1737,6 +1766,7 @@
                     setRecurring(data.recurring || []);
                     setSeenIds(data.seenIds || []);
                     setCards(data.cards || {});
+                    setItemLib(data.itemLib || {});
                 }
                 setDataLoaded(true);
             }, []);
@@ -1860,7 +1890,7 @@
             // Upload a timestamped backup copy into /backups/ (keeps history)
             const uploadTimestampedBackup = async (token) => {
                 const path = '/backups/backup_' + fileStamp() + '.json';
-                const payload = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, backupAt: new Date().toISOString() };
+                const payload = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, itemLib, backupAt: new Date().toISOString() };
                 const res = await fetch('https://content.dropboxapi.com/2/files/upload', {
                     method: 'POST',
                     headers: {
@@ -2037,6 +2067,7 @@
                         if (remote.recurring) setRecurring(remote.recurring);
                         if (remote.seenIds) setSeenIds(remote.seenIds);
                         if (remote.cards) setCards(remote.cards);
+                        if (remote.itemLib) setItemLib(remote.itemLib);
                         localStorage.setItem('last_local_update', String(remoteStamp || Date.now()));
                         localStorage.setItem('family_finances_ultimate', JSON.stringify({
                             expenses: remote.expenses || [],
@@ -2048,7 +2079,8 @@
                             rules: remote.rules || {},
                             recurring: remote.recurring || [],
                             seenIds: remote.seenIds || [],
-                            cards: remote.cards || {}
+                            cards: remote.cards || {},
+                            itemLib: remote.itemLib || {}
                         }));
                         setSyncStatus('synced');
                         setLastSync(new Date());
@@ -2070,7 +2102,7 @@
                     const stampToKeep = localStamp || Date.now();
                     await uploadToDropbox(token, {
                         expenses, incomes, budgets, customCategories, analysisGroups,
-                        pending, rules, recurring, seenIds, cards,
+                        pending, rules, recurring, seenIds, cards, itemLib,
                         updatedAt: stampToKeep
                     });
                     localStorage.setItem('last_local_update', String(stampToKeep));
@@ -2118,7 +2150,7 @@
 
 
             useEffect(() => {
-                localStorage.setItem('family_finances_ultimate', JSON.stringify({ expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards }));
+                localStorage.setItem('family_finances_ultimate', JSON.stringify({ expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards, itemLib }));
 
                 if (!dataLoaded) return;
 
@@ -2135,7 +2167,7 @@
                     if (syncTimer.current) clearTimeout(syncTimer.current);
                     syncTimer.current = setTimeout(() => syncNow(true), 2000);
                 }
-            }, [expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards]);
+            }, [expenses, incomes, budgets, customCategories, analysisGroups, pending, rules, recurring, seenIds, cards, itemLib]);
 
             // Weekly auto-backup check: runs once data is loaded and Dropbox is connected
             useEffect(() => {
@@ -2304,7 +2336,7 @@
                     setTimeout(() => setMessage(''), 2000);
                     return;
                 }
-                const updated = { ...editItem, amount: parseFloat(editItem.amount) };
+                const updated = { ...editItem, amount: parseFloat(editItem.amount), copied: false };
                 if (editItem.type === 'expense') {
                     setExpenses(expenses.map(e => e.id === editItem.id ? updated : e));
                 } else {
@@ -2317,7 +2349,7 @@
 
 
             // ===================== v2: PENDING INBOX =====================
-            stateRef.current = { pending, expenses, incomes, seenIds, rules, cards, recurring };
+            stateRef.current = { pending, expenses, incomes, seenIds, rules, cards, recurring, itemLib };
 
             const flash = (type, text, ms = 2500) => { setMessage({ type, text }); setTimeout(() => setMessage(''), ms); };
             const personName = (id) => PEOPLE.find(p => p.id === id)?.name || id || '—';
@@ -2486,10 +2518,14 @@
                 const amt = parseFloat(item.amount);
                 if (!amt || isNaN(amt) || amt <= 0) { flash('error', 'Άκυρο ποσό'); return; }
                 if (!item.person) { flash('error', 'Διάλεξε ποιον χρεώνεις'); return; }
-                let receiptPath = item.receipt || null;
-                if (!receiptPath && item.receiptLocal) {
-                    const token = await getToken();
-                    if (token) { try { receiptPath = await uploadReceipt(token, item.receiptLocal, item.id); } catch (e) { console.error(e); } }
+                const receiptPath = item.receipt || null;
+                const chosenItems = itemsOf(item).filter(x => x.on && (x.name || '').trim()).map(x => ({ name: x.name.trim(), amount: x.amount != null && x.amount !== '' ? parseMoney(x.amount) : null }));
+                if (chosenItems.length) {
+                    setItemLib(prev => {
+                        const n = { ...prev };
+                        chosenItems.forEach(x => { const k = x.name.toUpperCase(); n[k] = { n: ((prev[k] && prev[k].n) || 0) + 1, last: x.amount }; });
+                        return n;
+                    });
                 }
                 const tx = {
                     id: Date.now() + Math.floor(Math.random() * 1000),
@@ -2504,7 +2540,7 @@
                     merchant: item.merchant || '',
                     card: item.card || '',
                     source: item.source,
-                    items: item.items || '',
+                    items: chosenItems,
                     srcId: item.id
                 };
                 if (item.type === 'income') setIncomes(prev => [tx, ...prev]);
@@ -2635,23 +2671,22 @@
                         try { r = await runLocalOcr(dataUrl); aiErr = null; } catch (err) { aiErr = err.message; }
                     }
                     if (r && !r.total) aiErr = 'Δεν βρέθηκε σύνολο — συμπλήρωσε το ποσό';
-                    // store the photo in Dropbox right away (if connected) so it syncs; else keep it locally
-                    let receiptPath = null;
-                    const token = await getToken();
-                    if (token) { try { receiptPath = await uploadReceipt(token, dataUrl, id); } catch (err) { console.error(err); } }
+                    // the photo is only used for reading — it is not stored (only a thumbnail for this session)
+                    const receiptPath = null;
                     const total = r && r.total != null ? parseMoney(r.total) : null;
                     const merchant = (r && r.merchant) || '';
                     const sug = suggestFor(merchant, r && r.card_last4);
                     const cat = (r && r.category && EXPENSE_CATEGORIES.includes(r.category) && sug.by !== 'rule') ? r.category : sug.category;
                     const date = (r && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : todayISO();
-                    const itemsTxt = r && Array.isArray(r.items) ? r.items.slice(0, 40).map(x => `${x.name}${x.amount != null ? '  ' + Number(x.amount).toFixed(2) : ''}`).join('\n') : '';
+                    const itemsArr = r && Array.isArray(r.items) ? r.items.slice(0, 40).map(x => ({ name: matchLibName(String(x.name || '').trim()), amount: x.amount != null ? Number(x.amount) : null, on: true })) : [];
                     const st = stateRef.current;
                     // If an SMS for the same purchase is already pending, attach the receipt to it instead of creating a duplicate
                     const twin = total ? st.pending.find(p => p.source === 'sms' && Math.abs(p.amount - total) <= 0.05 && Math.abs(new Date(p.date) - new Date(date)) <= 3 * 86400000) : null;
                     if (twin) {
+                        thumbsRef.current[twin.id] = dataUrl;
                         updatePending(twin.id, {
-                            receipt: receiptPath, receiptLocal: receiptPath ? null : dataUrl,
-                            merchant: twin.merchant || merchant, items: itemsTxt,
+                            receipt: null, receiptLocal: null,
+                            merchant: twin.merchant || merchant, items: itemsArr,
                             category: twin.suggestedBy === 'rule' ? twin.category : cat
                         });
                         flash('success', '🧾 Η απόδειξη ενώθηκε με το SMS της ίδιας αγοράς', 3500);
@@ -2661,7 +2696,7 @@
                             amount: total || '', date, merchant, category: cat, person: sug.person,
                             suggestedBy: r ? (sug.by === 'rule' ? 'rule' : usedAi ? 'ai' : (cat !== 'Διάφορα' ? 'hint' : 'none')) : 'none',
                             note: '', card: (r && r.card_last4) || '', bank: '',
-                            items: itemsTxt, raw: '', receipt: receiptPath, receiptLocal: receiptPath ? null : dataUrl,
+                            items: itemsArr, raw: '', receipt: null, receiptLocal: null,
                             aiError: aiErr,
                             createdAt: Date.now()
                         }]);
@@ -2676,24 +2711,79 @@
                 }
             };
 
-            // ===================== v2: RECURRING (Πάγια) =====================
-            const runRecurring = () => {
+            // ===================== v2.4: ITEMS (receipt lines) =====================
+            const itemsOf = (p) => Array.isArray(p.items) ? p.items
+                : (typeof p.items === 'string' && p.items.trim() ? p.items.split('\n').filter(Boolean).map(l => { const m = l.match(/^(.*?)\s+(\d+[.,]\d{2})\s*$/); return m ? { name: m[1].trim(), amount: parseMoney(m[2]), on: true } : { name: l.trim(), amount: null, on: true }; }) : []);
+            const libNames = () => Object.entries(stateRef.current.itemLib || {}).sort((x, y) => (y[1].n || 0) - (x[1].n || 0)).map(([k]) => k);
+            // OCR name -> closest known item (same first 4 letters or contained)
+            const matchLibName = (name) => {
+                const N = (name || '').toUpperCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+                if (!N) return name;
+                const lib = libNames();
+                const hit = lib.find(k => k === N) || lib.find(k => k.length >= 4 && (N.includes(k) || k.includes(N))) || lib.find(k => k.length >= 5 && N.length >= 5 && k.slice(0, 5) === N.slice(0, 5));
+                return hit || name;
+            };
+            const setItems = (pid, fn) => setPending(prev => prev.map(p => p.id === pid ? { ...p, items: fn(itemsOf(p)) } : p));
+            const addItemTo = (pid) => {
+                const d = itemDraft[pid] || {};
+                const name = (d.name || '').trim();
+                if (!name) return;
+                const lib = (stateRef.current.itemLib || {})[name.toUpperCase()];
+                const amount = d.amount !== undefined && d.amount !== '' ? parseMoney(d.amount) : (lib && lib.last != null ? lib.last : null);
+                setItems(pid, arr => [...arr, { name, amount, on: true }]);
+                setItemDraft(prev => ({ ...prev, [pid]: { name: '', amount: '' } }));
+            };
+
+            // ===================== v2.4: ΠΑΓΙΑ — expected until ticked as paid =====================
+            const ymOf = (d) => (d || '').slice(0, 7);
+            const prevYm = (ym) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+            const dimOf = (ym) => new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+            const pagiaFor = (ym) => recurring.filter(r => r.active !== false).map(r => {
+                const paid = expenses.find(e => e.recId === r.id && ymOf(e.date) === ym);
+                const last = expenses.filter(e => e.recId === r.id && ymOf(e.date) < ym).sort((x, y) => y.date.localeCompare(x.date))[0];
+                const key = r.id + '@' + ym;
+                const amount = paid ? paid.amount : (recDraft[key] !== undefined ? recDraft[key] : (last ? last.amount : r.amount));
+                return { r, paid, key, amount, due: `${ym}-${String(Math.min(r.day || 1, dimOf(ym))).padStart(2, '0')}` };
+            }).sort((x, y) => x.due.localeCompare(y.due));
+            const markPagioPaid = (pg, ym) => {
+                const amt = parseMoney(pg.amount);
+                if (!amt) { flash('error', 'Βάλε ποσό'); return; }
+                const isNow = ym === todayISO().slice(0, 7);
+                setExpenses(prev => [{
+                    id: Date.now() + Math.floor(Math.random() * 1000), amount: amt, category: pg.r.category, person: pg.r.person || 'family',
+                    note: pg.r.note || pg.r.category, tags: [], date: isNow ? todayISO() : pg.due, type: 'expense', receipt: null,
+                    merchant: '', card: '', source: 'recurring', recId: pg.r.id
+                }, ...prev]);
+                flash('success', `📌 ${pg.r.note || pg.r.category}: πληρώθηκε €${amt.toFixed(2)}`);
+            };
+            const unmarkPagio = (pg) => setExpenses(prev => prev.filter(e => e.id !== pg.paid.id));
+            const makePagioFrom = (tx) => {
+                const rid = Date.now();
+                setRecurring(prev => [...prev, { id: rid, amount: tx.amount, category: tx.category, person: tx.person || 'family', note: (tx.note || tx.merchant || tx.category).slice(0, 40), day: parseInt((tx.date || '').slice(8, 10)) || 1, active: true }]);
+                setExpenses(prev => prev.map(e => e.id === tx.id ? { ...e, recId: rid } : e));
+                setEditItem(null);
+                flash('success', '📌 Έγινε πάγιο — θα εμφανίζεται κάθε μήνα για τικ', 3000);
+            };
+
+            // ===================== v2.4: copy last month's INCOME into the new month (editable) =====================
+            const copyIncomesIfNeeded = () => {
                 const st = stateRef.current;
-                const now = new Date();
                 const ym = todayISO().slice(0, 7);
-                const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-                const items = [];
-                (st.recurring || []).forEach(r => {
-                    if (!r.active) return;
-                    if (now.getDate() < Math.min(r.day || 1, dim)) return;
-                    items.push({
-                        id: `rec_${r.id}_${ym}`, source: 'recurring', type: 'expense',
-                        amount: r.amount, date: `${ym}-${String(Math.min(r.day || 1, dim)).padStart(2, '0')}`,
-                        merchant: r.note || r.category, category: r.category, person: r.person || 'family',
-                        suggestedBy: 'rule', note: r.note || '', card: '', bank: '', raw: '', receipt: null, createdAt: Date.now()
-                    });
-                });
-                if (items.length) addPendingItems(items);
+                const marker = 'inc_copy_' + ym;
+                if ((st.seenIds || []).includes(marker)) return;
+                const pym = prevYm(ym);
+                const prevInc = st.incomes.filter(i => ymOf(i.date) === pym);
+                if (!prevInc.length) return;
+                const curInc = st.incomes.filter(i => ymOf(i.date) === ym);
+                const dim = dimOf(ym);
+                const fresh = prevInc
+                    .filter(p => !curInc.some(c => c.copyOf === p.id || (c.category === p.category && c.person === p.person)))
+                    .map((p, i) => ({ ...p, id: Date.now() + i + Math.floor(Math.random() * 1000), date: `${ym}-${String(Math.min(parseInt(p.date.slice(8, 10)) || 1, dim)).padStart(2, '0')}`, copyOf: p.id, copied: true, receipt: null }));
+                setSeenIds(prev => Array.from(new Set([...prev, marker])));
+                if (fresh.length) {
+                    setIncomes(prev => [...fresh, ...prev]);
+                    flash('success', `💚 Αντιγράφηκαν ${fresh.length} έσοδα από τον προηγούμενο μήνα — άλλαξέ τα αν διαφέρουν`, 4500);
+                }
             };
 
             const addRecurring = () => {
@@ -2701,7 +2791,7 @@
                 if (!amt || amt <= 0) { flash('error', 'Βάλε ποσό'); return; }
                 setRecurring(prev => [...prev, { id: Date.now(), amount: amt, category: newRec.category, person: newRec.person, note: newRec.note.trim(), day: Math.max(1, Math.min(31, parseInt(newRec.day) || 1)), active: true }]);
                 setNewRec({ amount: '', category: newRec.category, person: newRec.person, note: '', day: 1 });
-                flash('success', '🔁 Πάγιο προστέθηκε');
+                flash('success', '📌 Πάγιο προστέθηκε');
             };
 
             const addCard = () => {
@@ -2716,7 +2806,7 @@
             useEffect(() => {
                 if (!dataLoaded || autoRanRef.current) return;
                 autoRanRef.current = true;
-                setTimeout(() => runRecurring(), 3500); // after first Dropbox sync settles
+                setTimeout(() => copyIncomesIfNeeded(), 4000); // after first Dropbox sync settles
             }, [dataLoaded]);
 
             useEffect(() => {
@@ -3479,7 +3569,7 @@
             };
 
             const exportData = () => {
-                const data = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, exportDate: new Date().toISOString() };
+                const data = { expenses, incomes, budgets, customCategories, analysisGroups, rules, recurring, cards, itemLib, exportDate: new Date().toISOString() };
                 const json = JSON.stringify(data, null, 2);
                 const blob = new Blob([json], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -3709,18 +3799,48 @@
                                             </div>
                                             <input type="text" className="pend-note" value={p.note || ''} onChange={e => updatePending(p.id, { note: e.target.value })} placeholder="📝 Σημείωση" />
                                         </div>
-                                        {p.source === 'receipt' && (
-                                            <div className="pend-receipt">
-                                                {(thumbsRef.current[p.id] || p.receiptLocal) && <img src={thumbsRef.current[p.id] || p.receiptLocal} alt="απόδειξη" className="pend-thumb" onClick={() => window.open(thumbsRef.current[p.id] || p.receiptLocal)} />}
-                                                <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <label>🛒 Είδη (διόρθωσε ελεύθερα)</label>
-                                                    <textarea className="pend-items" value={p.items || ''} onChange={e => updatePending(p.id, { items: e.target.value })} placeholder="ένα είδος ανά γραμμή"></textarea>
+                                        {(p.source === 'receipt' || itemsOf(p).length > 0) && (() => {
+                                            const its = itemsOf(p);
+                                            const sumOn = its.filter(x => x.on && x.amount !== null && x.amount !== '').reduce((s, x) => s + (parseMoney(x.amount) || 0), 0);
+                                            const d = itemDraft[p.id] || { name: '', amount: '' };
+                                            return (
+                                                <div className="items-box">
+                                                    <div className="items-head">
+                                                        {thumbsRef.current[p.id] && <img src={thumbsRef.current[p.id]} alt="" className="pend-thumb" onClick={() => window.open(thumbsRef.current[p.id])} />}
+                                                        <div style={{ flex: 1 }}>
+                                                            <div className="items-title">🛒 Είδη <span>({its.filter(x => x.on).length}/{its.length})</span></div>
+                                                            <div className="items-sum">Επιλεγμένα: <b>€{sumOn.toFixed(2)}</b>
+                                                                {sumOn > 0 && Math.abs(sumOn - (parseFloat(p.amount) || 0)) > 0.01 && <button className="btn-soft sm" onClick={() => updatePending(p.id, { amount: sumOn.toFixed(2) })}>↳ ως ποσό</button>}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {its.map((x, i) => (
+                                                        <div key={i} className={`item-row ${x.on ? '' : 'off'}`}>
+                                                            <input type="checkbox" checked={!!x.on} onChange={e => setItems(p.id, arr => arr.map((y, j) => j === i ? { ...y, on: e.target.checked } : y))} />
+                                                            <input type="text" list="fxp-itemlib" value={x.name} onChange={e => setItems(p.id, arr => arr.map((y, j) => j === i ? { ...y, name: e.target.value } : y))} />
+                                                            <input type="text" inputMode="decimal" value={x.amount ?? ''} onChange={e => setItems(p.id, arr => arr.map((y, j) => j === i ? { ...y, amount: e.target.value } : y))} />
+                                                            <button className="x-mini" onClick={() => setItems(p.id, arr => arr.filter((y, j) => j !== i))}>✕</button>
+                                                        </div>
+                                                    ))}
+                                                    <div className="item-row add">
+                                                        <span>＋</span>
+                                                        <input type="text" list="fxp-itemlib" placeholder="πρόσθεσε / διάλεξε είδος" value={d.name} onChange={e => setItemDraft(prev => ({ ...prev, [p.id]: { ...d, name: e.target.value } }))} onKeyDown={e => { if (e.key === 'Enter') addItemTo(p.id); }} />
+                                                        <input type="text" inputMode="decimal" placeholder="€" value={d.amount} onChange={e => setItemDraft(prev => ({ ...prev, [p.id]: { ...d, amount: e.target.value } }))} />
+                                                        <button className="btn-ok sm" onClick={() => addItemTo(p.id)}>OK</button>
+                                                    </div>
+                                                    {Object.keys(itemLib).length > 0 && (
+                                                        <div className="lib-chips">
+                                                            {libNames().filter(k => !its.some(x => (x.name || '').toUpperCase() === k)).slice(0, 14).map(k => (
+                                                                <button key={k} onClick={() => setItems(p.id, arr => [...arr, { name: k, amount: itemLib[k].last ?? null, on: true }])}>{k}</button>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
-                                            </div>
-                                        )}
+                                            );
+                                        })()}
                                         {(p.raw || p.receipt) && (
                                             <details className="pend-details">
-                                                <summary>{p.raw ? 'Αρχικό SMS' : 'Φωτογραφία απόδειξης'}</summary>
+                                                <summary>{p.raw ? 'Αρχικό SMS' : 'Απόδειξη'}</summary>
                                                 {p.raw && <div className="pend-raw">{p.raw}</div>}
                                                 {p.receipt && <button className="btn-soft" onClick={() => viewReceipt(p.receipt)}>📎 Προβολή απόδειξης</button>}
                                             </details>
@@ -3742,6 +3862,32 @@
                                         <span>Άνοιγμα →</span>
                                     </div>
                                 )}
+                                {(() => {
+                                    const pg = pagiaFor(selectedMonth);
+                                    if (!pg.length) return null;
+                                    const paidSum = pg.filter(x => x.paid).reduce((s, x) => s + x.paid.amount, 0);
+                                    const dueSum = pg.filter(x => !x.paid).reduce((s, x) => s + (parseMoney(x.amount) || 0), 0);
+                                    return (
+                                        <div className="card" style={{ marginBottom: '24px' }}>
+                                            <h2>📌 Πάγια μήνα <span style={{ fontSize: '14px', color: '#999', fontWeight: 500 }}>{pg.filter(x => x.paid).length}/{pg.length} πληρωμένα</span></h2>
+                                            {pg.map(x => (
+                                                <div key={x.key} className={`pagia-row ${x.paid ? 'paid' : ''}`}>
+                                                    <button className="tick" onClick={() => x.paid ? unmarkPagio(x) : markPagioPaid(x, selectedMonth)} title={x.paid ? 'Αναίρεση' : 'Πληρώθηκε'}>{x.paid ? '✓' : ''}</button>
+                                                    <div style={{ minWidth: 0 }}>
+                                                        <div className="nm">{x.r.note || x.r.category}</div>
+                                                        <div className="sub">{x.paid ? `Πληρώθηκε ${x.paid.date.slice(8, 10)}/${x.paid.date.slice(5, 7)}` : `Αναμένεται · ${x.due.slice(8, 10)}/${x.due.slice(5, 7)}`} · {x.r.category} · {personName(x.r.person)}</div>
+                                                    </div>
+                                                    {x.paid ? <div className="amt-paid">€{x.paid.amount.toFixed(2)}</div> : <input type="number" inputMode="decimal" step="0.01" value={x.amount} onChange={e => setRecDraft(prev => ({ ...prev, [x.key]: e.target.value }))} />}
+                                                </div>
+                                            ))}
+                                            <div className="pagia-sum">
+                                                <span>Πληρωμένα: <b>€{paidSum.toFixed(2)}</b></span>
+                                                <span>Αναμένονται: <b style={{ color: '#e65100' }}>€{dueSum.toFixed(2)}</b></span>
+                                                <span>Υπόλοιπο μετά τα πάγια: <b>€{(currentMonthBalance - dueSum).toFixed(2)}</b></span>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
                                 <div className="chart-grid">
                                     <div className="chart-card">
                                         <h2>📈 Τάσεις (12 Μήνες)</h2>
@@ -4461,7 +4607,8 @@
                                                         <div className="tx-cat">{trans.category}</div>
                                                         <div className="tx-meta">
                                                             {trans.source === 'sms' ? '📩 ' : trans.source === 'receipt' ? '🧾 ' : trans.source === 'recurring' ? '🔁 ' : ''}
-                                                            {trans.merchant || trans.note || ''}{(trans.merchant || trans.note) ? ' · ' : ''}{PEOPLE.find(p => p.id === trans.person)?.name || '-'}{trans.card ? ' · ••' + trans.card : ''}
+                                                            {trans.recId ? '📌 ' : ''}{trans.merchant || trans.note || ''}{(trans.merchant || trans.note) ? ' · ' : ''}{PEOPLE.find(p => p.id === trans.person)?.name || '-'}{trans.card ? ' · ••' + trans.card : ''}{Array.isArray(trans.items) && trans.items.length ? ' · 🛒' + trans.items.length : ''}
+                                                            {trans.copied && <span className="copied-badge">↻ από προηγ. μήνα</span>}
                                                         </div>
                                                     </div>
                                                     <div className="tx-side">
@@ -4784,6 +4931,15 @@
                                 <h3 style={{ marginBottom: '6px' }}>📝 {editItem.type === 'expense' ? 'Σημείωση' : 'Περιγραφή'}</h3>
                                 <textarea value={editItem.note || ''} onChange={e => setEditItem({ ...editItem, note: e.target.value })} style={{ marginBottom: '16px' }}></textarea>
 
+                                {Array.isArray(editItem.items) && editItem.items.length > 0 && (
+                                    <div className="items-box" style={{ marginBottom: '14px' }}>
+                                        <div className="items-title">🛒 Είδη ({editItem.items.length})</div>
+                                        {editItem.items.map((x, i) => <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '3px 0' }}><span>{x.name}</span><span>{x.amount != null ? '€' + Number(x.amount).toFixed(2) : ''}</span></div>)}
+                                    </div>
+                                )}
+                                {editItem.type === 'expense' && !editItem.recId && (
+                                    <button className="btn-soft" style={{ width: '100%', marginBottom: '12px', padding: '11px' }} onClick={() => makePagioFrom(editItem)}>📌 Κάνε το πάγιο (εμφανίζεται κάθε μήνα για τικ)</button>
+                                )}
                                 <div style={{ display: 'flex', gap: '10px' }}>
                                     <button onClick={saveEdit} className="quick-submit" style={{ flex: 1, marginTop: 0 }}>💾 Αποθήκευση</button>
                                     <button onClick={() => setEditItem(null)} style={{ flex: 0.4, background: '#f0f0f0', color: '#333', marginBottom: 0 }}>Ακύρωση</button>
@@ -4793,6 +4949,7 @@
                     )}
 
 
+                    <datalist id="fxp-itemlib">{Object.keys(itemLib).map(k => <option key={k} value={k} />)}</datalist>
                     {/* ===== v2: hidden input for receipt scan ===== */}
                     <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={handleScanSelect} style={{ display: 'none' }} />
 
@@ -4837,7 +4994,7 @@
                             <div className="fab-sheet settings-sheet" onClick={e => e.stopPropagation()}>
                                 <div className="sheet-head"><h2>⚙️ Ρυθμίσεις</h2><button className="x" onClick={() => setShowSettings(false)}>×</button></div>
                                 <div className="variant-switch set-tabs">
-                                    {[['sms', '📩 SMS'], ['ai', '🧾 Αποδείξεις'], ['rules', '🧠 Κανόνες'], ['rec', '🔁 Πάγια'], ['cards', '💳 Κάρτες'], ['look', '🎨 Εμφάνιση']].map(([k, l]) => (
+                                    {[['sms', '📩 SMS'], ['ai', '🧾 Αποδείξεις'], ['rules', '🧠 Κανόνες'], ['rec', '📌 Πάγια'], ['cards', '💳 Κάρτες'], ['look', '🎨 Εμφάνιση']].map(([k, l]) => (
                                         <button key={k} className={settingsTab === k ? 'active' : ''} onClick={() => setSettingsTab(k)}>{l}</button>
                                     ))}
                                 </div>
@@ -4909,7 +5066,7 @@
 
                                 {settingsTab === 'rec' && (
                                     <div>
-                                        <p className="hint">Κάθε μήνα, από τη μέρα που ορίζεις, το πάγιο μπαίνει στα Εκκρεμή για έγκριση.</p>
+                                        <p className="hint">📌 Τα πάγια εμφανίζονται κάθε μήνα στο Ταμπλό ως <b>«Αναμένεται»</b> και μετράνε ως έξοδο μόνο όταν τα τικάρεις «Πληρώθηκε». Το ποσό προτείνεται από τον προηγούμενο μήνα και το αλλάζεις πριν το τικ. Πάγιο φτιάχνεις και από οποιοδήποτε έξοδο: ✏️ → «📌 Κάνε το πάγιο».</p>
                                         {recurring.map(r => (
                                             <div key={r.id} className="rule-row">
                                                 <label className="chk"><input type="checkbox" checked={r.active} onChange={e => setRecurring(prev => prev.map(x => x.id === r.id ? { ...x, active: e.target.checked } : x))} /></label>
