@@ -1245,6 +1245,7 @@
         .copied-badge { display: inline-block; font-size: 10px; background: #e8f5e9; color: #2e7d32; border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-weight: 700; }
         body.dark-mode .items-box { background: #1b1b2e; }
         body.dark-mode .lib-chips button, body.dark-mode .pagia-row .tick { background: #22223a; border-color: #3a3a55; }
+        .pend-info { background: #e8f5e9; color: #2e7d32; border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-bottom: 8px; }
 
         .menu-backdrop { position: fixed; inset: 0; z-index: 250; }
     </style>
@@ -1279,7 +1280,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.6 · 2026-12-05';
+        const APP_VERSION = 'v2.7 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1407,7 +1408,7 @@
                 const merchant = t.slice(m1.indices[2][0], m1.indices[2][1]).trim();
                 const amount = amtOf();
                 if (!amount) return { skip: 'noamount' };
-                return { amount, type: 'expense', merchant, card: (cardTok.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: cardTok, date: dateOf(), bank: '', mcc: '' };
+                return { amount, type: 'expense', merchant, card: (cardTok.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: cardTok, date: dateOf(), bank: '', mcc: '', kind: 'auth' };
             }
             // 2) "O ΛOΓ/ΣMOΣ XXXX183234 (INNA+DIMITRIS) XPEΩΘHKE ME TO ΠOΣO TΩN EUR 40,00 ΣTIΣ ... ΠEPIΓPAΦH: ΣYNAΛΛAΓH ME KAPTA PURCHASE CY 5541 RAMOIL ANGLANTZIA 35"
             const r2 = new RegExp('ΛΟΓ\\/?ΣΜΟΣ (\\S+)(?: \\(([^)]*)\\))? (ΧΡΕΩΘΗΚΕ|ΠΙΣΤΩΘΗΚΕ)', 'd');
@@ -1431,7 +1432,7 @@
                     if (mc) { mcc = mc[1]; desc = desc.slice(mc[0].length); }
                     merchant = desc.trim();
                 }
-                return { amount, type: isCredit ? 'income' : 'expense', merchant, card: (acc.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: holders ? `${acc} (${holders})` : acc, date: dateOf(), bank: '', mcc };
+                return { amount, type: isCredit ? 'income' : 'expense', merchant, card: (acc.match(/(\d{4})(?!\d)/) || [])[1] || '', cardLabel: holders ? `${acc} (${holders})` : acc, date: dateOf(), bank: '', mcc, kind: isCredit ? 'credit' : 'post' };
             }
             return null;
         };
@@ -2412,21 +2413,68 @@
             };
 
             // Add new pending items (dedupe by id against pending + seen)
+            // One purchase -> 2 SMS: first the card authorisation ("ΕΝΔΕΙΚΤΙΚΟ ΠΟΣΟ", kind 'auth'),
+            // later the account debit ("ΛΟΓ/ΣΜΟΣ ... ΧΡΕΩΘΗΚΕ", kind 'post'). Keep ONLY the second (final amount).
+            const sameShop = (a, b) => {
+                const ka = merchantKey(a), kb = merchantKey(b);
+                if (!ka || !kb) return false;
+                return ka.split(' ')[0] === kb.split(' ')[0] || ka.includes(kb) || kb.includes(ka);
+            };
+            const isPairOf = (auth, post) => {
+                const da = new Date(auth.date).getTime(), dp = new Date(post.date).getTime();
+                if (!(dp >= da - 86400000 && dp - da <= 4 * 86400000)) return false;
+                if (!sameShop(auth.merchant, post.merchant)) return false;
+                const A = parseFloat(auth.amount) || 0, P = parseFloat(post.amount) || 0;
+                return Math.abs(A - P) <= 0.05 || (P > 0 && P <= A && P / A >= 0.3); // fuel pre-authorisations can be higher
+            };
+
+            // Add new pending items (dedupe by id against pending + seen; merge auth/post SMS pairs)
             const addPendingItems = (items) => {
                 const st = stateRef.current;
                 const seen = new Set(st.seenIds || []);
                 const existing = new Set((st.pending || []).map(p => p.id));
-                const fresh = items.filter(it => !seen.has(it.id) && !existing.has(it.id));
+                let fresh = items.filter(it => !seen.has(it.id) && !existing.has(it.id));
                 if (fresh.length === 0) return 0;
-                // duplicate flags (vs approved expenses, other pending and each other)
-                const pool = [...st.expenses, ...st.pending];
+                fresh.sort((x, y) => (x.date || '').localeCompare(y.date || '') || ((x.kind === 'auth' ? 0 : 1) - (y.kind === 'auth' ? 0 : 1)));
+
+                let pend = [...st.pending];
+                let exps = [...st.expenses];
+                const removedPending = new Set();
+                const expUpdates = {};
+                const keep = [];
+                const allIds = fresh.map(f => f.id);
                 fresh.forEach(it => {
+                    if (it.kind === 'post') {
+                        const pa = [...keep, ...pend].find(p => p.kind === 'auth' && !removedPending.has(p.id) && isPairOf(p, it));
+                        if (pa) {
+                            // carry over what the user may already have edited on the authorisation
+                            const userTouched = pa.suggestedBy === 'user';
+                            Object.assign(it, { category: userTouched ? pa.category : it.category, person: pa.person || it.person, note: pa.note || it.note, items: pa.items || it.items, merchant: pa.merchant || it.merchant, replaced: (pa.cardLabel || pa.card || 'κάρτα') + ' €' + Number(pa.amount).toFixed(2) });
+                            removedPending.add(pa.id);
+                            const ki = keep.indexOf(pa); if (ki >= 0) keep.splice(ki, 1);
+                            keep.push(it);
+                            return;
+                        }
+                        const ea = exps.find(e => e.smsKind === 'auth' && !e.postedBy && isPairOf(e, it));
+                        if (ea) { expUpdates[ea.id] = { amount: parseFloat(it.amount), postedBy: it.id, smsKind: 'post' }; ea.postedBy = it.id; return; }
+                    }
+                    if (it.kind === 'auth') {
+                        const hasPost = [...keep, ...pend].some(p => p.kind === 'post' && isPairOf(it, p)) || exps.some(e => e.smsKind === 'post' && isPairOf(it, e));
+                        if (hasPost) return; // the final debit is already there
+                    }
+                    keep.push(it);
+                });
+
+                // duplicate flags (vs approved expenses, other pending and each other)
+                const pool = [...exps, ...pend.filter(p => !removedPending.has(p.id))];
+                keep.forEach(it => {
                     if (it.type === 'expense' && !it.dupOf) it.dupOf = findDup(parseFloat(it.amount), it.date, it.id, pool, it.merchant);
                     pool.push(it);
                 });
-                setPending(prev => [...fresh.filter(f => !prev.some(p => p.id === f.id)), ...prev]);
-                setSeenIds(prev => Array.from(new Set([...prev, ...fresh.map(f => f.id)])).slice(-4000));
-                return fresh.length;
+                if (Object.keys(expUpdates).length) setExpenses(prev => prev.map(e => expUpdates[e.id] ? { ...e, ...expUpdates[e.id] } : e));
+                setPending(prev => [...keep.filter(f => !prev.some(p => p.id === f.id)), ...prev.filter(p => !removedPending.has(p.id))]);
+                setSeenIds(prev => Array.from(new Set([...prev, ...allIds])).slice(-4000));
+                return keep.length + Object.keys(expUpdates).length;
             };
 
             const smsToPending = (rec, fallbackDate) => {
@@ -2454,6 +2502,7 @@
                     card: p.card,
                     cardLabel: p.cardLabel || '',
                     mcc: p.mcc || '',
+                    kind: p.kind || '',
                     bank: p.bank,
                     raw: rec.message,
                     receipt: null,
@@ -2576,6 +2625,7 @@
                     card: item.card || '',
                     source: item.source,
                     items: chosenItems,
+                    smsKind: item.kind || '',
                     srcId: item.id
                 };
                 if (item.type === 'income') setIncomes(prev => [tx, ...prev]);
@@ -3799,6 +3849,7 @@
                                             <span className="pend-src">{p.source === 'sms' ? '📩 SMS' : p.source === 'receipt' ? '🧾 Απόδειξη' : p.source === 'recurring' ? '🔁 Πάγιο' : '📋'}{p.bank ? ' · ' + p.bank : ''}{p.cardLabel ? ' · ' + p.cardLabel : p.card ? ' · ••' + p.card : ''}{p.mcc ? ' · MCC ' + p.mcc : ''}</span>
                                             <span className="pend-sug">{p.suggestedBy === 'rule' ? '🧠 από κανόνα' : p.suggestedBy === 'ai' ? '🤖 AI' : p.suggestedBy === 'hint' || p.suggestedBy === 'keyword' ? '💡 πρόταση' : ''}</span>
                                         </div>
+                                        {p.replaced && <div className="pend-info">🔗 Αντικατέστησε το προσωρινό SMS κάρτας ({p.replaced}) — κρατήθηκε η τελική χρέωση λογαριασμού.</div>}
                                         {p.dupOf && <div className="pend-warn">⚠️ Πιθανό διπλό: υπάρχει ίδιο ποσό κοντινή μέρα. Έλεγξε πριν το εγκρίνεις.</div>}
                                         {p.aiError && <div className="pend-warn">🤖 {p.aiError}</div>}
                                         <div className="pend-grid">
