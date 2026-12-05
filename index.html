@@ -1215,6 +1215,10 @@
         body.dark-mode .btn-no { background: #2d2d4a; }
         body.dark-mode .stat-value, body.dark-mode .insight-value { color: #f0f0f0; }
         body.dark-mode .quick-person.selected, body.dark-mode .quick-cat.selected { background: #667eea; color: #fff; border-color: #667eea; }
+        .pend-receipt { display: flex; gap: 10px; margin-top: 10px; align-items: flex-start; }
+        .pend-receipt label { display: block; font-size: 11px; color: #888; margin: 0 0 3px; font-weight: 600; text-transform: uppercase; }
+        .pend-thumb { width: 74px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; cursor: zoom-in; flex-shrink: 0; }
+        .pend-items { min-height: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 0 !important; padding: 8px !important; }
 
         .menu-backdrop { position: fixed; inset: 0; z-index: 250; }
     </style>
@@ -1249,7 +1253,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.1 · 2026-12-05';
+        const APP_VERSION = 'v2.2 · 2026-12-05';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1480,6 +1484,69 @@
             });
         };
 
+        // ===== v2.2: FREE ON-DEVICE RECEIPT READING (Tesseract) — text -> {merchant,date,total,items,category} =====
+        const RECEIPT_TOTAL_WORDS = /(ΣΥΝΟΛΟ|ΣΥΝ\.|ΣΥΝΟΛ|ΠΛΗΡΩΤΕΟ|ΠΛΗΡΩΜΗ|ΤΕΛΙΚΟ|TOTAL|TOTAI|T0TAL|AMOUNT DUE|BALANCE DUE|TO PAY|ΓΕΝΙΚΟ|ΜΕΤΡΗΤΑ|ΚΑΡΤΑ|VISA|MASTERCARD|CARD|ΠΙΣΤΩΤΙΚΗ|ΧΡΕΩΣΤΙΚΗ)/;
+        const RECEIPT_SKIP_ITEM = /(ΣΥΝΟΛ|ΣΥΝ\.|TOTAL|ΦΠΑ|Φ\.Π\.Α|VAT|ΠΛΗΡΩ|ΡΕΣΤΑ|CHANGE|ΜΕΤΡΗΤΑ|CASH|ΚΑΡΤΑ|CARD|VISA|MASTER|ΕΚΠΤΩΣ|DISCOUNT|ΥΠΟΣΥΝ|SUBTOTAL|ΑΦΜ|ΑΡ\.? ?ΜΗΤΡ|TEL|ΤΗΛ|ΑΠΟΔΕΙΞ|RECEIPT|ΤΙΜΟΛ|INVOICE|ΑΡΙΘΜ|ΗΜΕΡΟΜ|DATE|ΩΡΑ|TIME|ΤΑΜΕΙΟ|ΤΑΜΙΑΣ|CASHIER|ΕΥΧΑΡΙΣΤ|THANK)/;
+        const moneyRe = /(?:€\s?)?(\d{1,4}[.,]\d{2})(?!\d)\s*(?:€|EUR|[AΑBΒCΓDΔEΕ]\b)?/g;
+
+        const parseReceiptText = (raw) => {
+            const text = (raw || '').replace(/\r/g, '');
+            const lines = text.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+            const G = (s) => foldGr(s) + ' | ' + s.toUpperCase();
+            const amountsIn = (l) => { const out = []; let m; const re = new RegExp(moneyRe.source, 'g'); while ((m = re.exec(l))) { const v = parseMoney(m[1]); if (v !== null && v > 0 && v < 10000) out.push(v); } return out; };
+
+            // total: prefer lines with total-ish words; take the largest amount there
+            let total = null;
+            const totalCands = [];
+            lines.forEach((l, i) => {
+                const g = G(l);
+                if (RECEIPT_TOTAL_WORDS.test(g) && !/(ΦΠΑ|Φ\.Π\.Α|VAT|ΡΕΣΤΑ|CHANGE|ΥΠΟΣΥΝ|SUBTOTAL)/.test(g)) {
+                    let a = amountsIn(l);
+                    if (!a.length && lines[i + 1]) a = amountsIn(lines[i + 1]);
+                    a.forEach(v => totalCands.push({ v, strong: /(ΣΥΝΟΛ|TOTAL|ΠΛΗΡΩΤΕΟ|ΓΕΝΙΚΟ)/.test(g) }));
+                }
+            });
+            const strong = totalCands.filter(c => c.strong);
+            if (strong.length) total = Math.max(...strong.map(c => c.v));
+            else if (totalCands.length) total = Math.max(...totalCands.map(c => c.v));
+            if (total === null) { const all = lines.flatMap(amountsIn); if (all.length) total = Math.max(...all); }
+
+            // date
+            let date = null;
+            const dm = text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/);
+            if (dm) date = isoFromDMY(dm[1], dm[2], dm[3]);
+            if (date) { const y = parseInt(date.slice(0, 4)); if (y < 2020 || y > 2100) date = null; }
+
+            // merchant: a known shop anywhere in the text, else the first "wordy" line at the top
+            let merchant = '';
+            const low = ' ' + text.toLowerCase().replace(/\s+/g, ' ') + ' ';
+            for (const kws of Object.values(CY_MERCHANT_HINTS)) {
+                const hit = kws.find(k => k.length >= 4 && low.includes(k));
+                if (hit) { const ln = lines.find(l => l.toLowerCase().includes(hit)); merchant = ln ? ln.replace(/[^\p{L}\p{N}&.' -]/gu, '').trim().slice(0, 40) : hit.toUpperCase(); break; }
+            }
+            if (!merchant) {
+                const top = lines.slice(0, 6).find(l => (l.match(/\p{L}/gu) || []).length >= 4 && !/(ΑΦΜ|VAT|TEL|ΤΗΛ|ΑΠΟΔΕΙΞ|RECEIPT|ΤΙΜΟΛ|WWW|HTTP|@)/.test(G(l)));
+                if (top) merchant = top.replace(/[^\p{L}\p{N}&.' -]/gu, '').trim().slice(0, 40);
+            }
+
+            // items: "name ... price" lines that are not totals/VAT/payment lines
+            const items = [];
+            lines.forEach(l => {
+                const g = G(l);
+                if (RECEIPT_SKIP_ITEM.test(g)) return;
+                const a = amountsIn(l);
+                if (!a.length) return;
+                const name = l.replace(new RegExp(moneyRe.source, 'g'), ' ').replace(/\b\d+\s*[xXχΧ*]\s*/g, ' ').replace(/[^\p{L}\p{N}%&.' -]/gu, ' ').replace(/\s+/g, ' ').trim();
+                if ((name.match(/\p{L}/gu) || []).length < 3) return;
+                const price = a[a.length - 1];
+                if (total && price > total + 0.01) return;
+                items.push({ name: name.slice(0, 40), amount: price });
+            });
+
+            const cm = text.match(/(?:VISA|MASTER\w*|CARD|ΚΑΡΤΑ)[^\d\n]{0,12}(\d{4})(?!\d)/i);
+            return { merchant, date, total, items: items.slice(0, 40), card_last4: cm ? cm[1] : null, category: hintCategory(merchant) || hintCategory(text) || null };
+        };
+
         function ExpenseTracker() {
             const [expenses, setExpenses] = useState([]);
             const [incomes, setIncomes] = useState([]);
@@ -1579,6 +1646,9 @@
             const [claudeKey, setClaudeKey] = useState(localStorage.getItem('claude_api_key') || '');
             const [claudeModel, setClaudeModel] = useState(localStorage.getItem('claude_model') || 'claude-sonnet-5-5');
             const [scanBusy, setScanBusy] = useState(false);
+            const [scanMsg, setScanMsg] = useState('');
+            const ocrWorkerRef = useRef(null);
+            const thumbsRef = useRef({});
             const [darkMode, setDarkMode] = useState(localStorage.getItem('fxp_dark') === '1');
             const [listCat, setListCat] = useState('all');
             const [listPerson, setListPerson] = useState('all');
@@ -2433,6 +2503,7 @@
                     merchant: item.merchant || '',
                     card: item.card || '',
                     source: item.source,
+                    items: item.items || '',
                     srcId: item.id
                 };
                 if (item.type === 'income') setIncomes(prev => [tx, ...prev]);
@@ -2501,6 +2572,48 @@
                 return JSON.parse(txt.slice(a, b + 1));
             };
 
+
+            // ---- free on-device OCR (Tesseract.js, Greek + English). First use downloads ~5 MB, then cached. ----
+            const loadScript = (src) => new Promise((res, rej) => {
+                if (document.querySelector(`script[src="${src}"]`)) { res(); return; }
+                const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Δεν φόρτωσε το OCR (χρειάζεται internet την πρώτη φορά)'));
+                document.head.appendChild(s);
+            });
+
+            // grayscale + contrast stretch + upscale small photos -> better OCR
+            const prepForOcr = (dataUrl) => new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.max(1, 1800 / img.width);
+                    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+                    const id = ctx.getImageData(0, 0, w, h), d = id.data;
+                    let mn = 255, mx = 0;
+                    for (let i = 0; i < d.length; i += 4) { const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = g; if (g < mn) mn = g; if (g > mx) mx = g; }
+                    const k = 255 / Math.max(1, mx - mn - 20);
+                    for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (d[i] - mn - 10) * k)); d[i] = d[i + 1] = d[i + 2] = v; }
+                    ctx.putImageData(id, 0, 0);
+                    resolve(c.toDataURL('image/png'));
+                };
+                img.src = dataUrl;
+            });
+
+            const runLocalOcr = async (dataUrl) => {
+                setScanMsg('Φόρτωση αναγνώστη…');
+                await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+                if (!ocrWorkerRef.current) {
+                    setScanMsg('Πρώτη φορά: κατεβάζω ελληνικά & αγγλικά (~5 MB)…');
+                    ocrWorkerRef.current = await window.Tesseract.createWorker(['ell', 'eng'], 1, {
+                        logger: (m) => { if (m.status === 'recognizing text') setScanMsg(`Διαβάζω την απόδειξη… ${Math.round((m.progress || 0) * 100)}%`); }
+                    });
+                }
+                const prepped = await prepForOcr(dataUrl);
+                setScanMsg('Διαβάζω την απόδειξη…');
+                const { data } = await ocrWorkerRef.current.recognize(prepped);
+                return parseReceiptText(data.text || '');
+            };
+
             const handleScanSelect = async (e) => {
                 const file = e.target.files && e.target.files[0];
                 e.target.value = '';
@@ -2511,8 +2624,16 @@
                 try {
                     const dataUrl = await compressForScan(file);
                     const id = 'rc_' + Date.now();
-                    let r = null, aiErr = null;
-                    try { r = await callClaudeReceipt(dataUrl); } catch (err) { aiErr = err.message; }
+                    thumbsRef.current[id] = dataUrl;
+                    let r = null, aiErr = null, usedAi = false;
+                    if ((claudeKey || '').trim()) {
+                        setScanMsg('Διαβάζω με Claude…');
+                        try { r = await callClaudeReceipt(dataUrl); usedAi = true; } catch (err) { aiErr = 'Claude: ' + err.message; }
+                    }
+                    if (!r) {
+                        try { r = await runLocalOcr(dataUrl); aiErr = null; } catch (err) { aiErr = err.message; }
+                    }
+                    if (r && !r.total) aiErr = 'Δεν βρέθηκε σύνολο — συμπλήρωσε το ποσό';
                     // store the photo in Dropbox right away (if connected) so it syncs; else keep it locally
                     let receiptPath = null;
                     const token = await getToken();
@@ -2522,7 +2643,7 @@
                     const sug = suggestFor(merchant, r && r.card_last4);
                     const cat = (r && r.category && EXPENSE_CATEGORIES.includes(r.category) && sug.by !== 'rule') ? r.category : sug.category;
                     const date = (r && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : todayISO();
-                    const itemsTxt = r && Array.isArray(r.items) ? r.items.slice(0, 25).map(x => `${x.name}${x.amount != null ? ' ' + Number(x.amount).toFixed(2) : ''}`).join(' · ') : '';
+                    const itemsTxt = r && Array.isArray(r.items) ? r.items.slice(0, 40).map(x => `${x.name}${x.amount != null ? '  ' + Number(x.amount).toFixed(2) : ''}`).join('\n') : '';
                     const st = stateRef.current;
                     // If an SMS for the same purchase is already pending, attach the receipt to it instead of creating a duplicate
                     const twin = total ? st.pending.find(p => p.source === 'sms' && Math.abs(p.amount - total) <= 0.05 && Math.abs(new Date(p.date) - new Date(date)) <= 3 * 86400000) : null;
@@ -2537,20 +2658,20 @@
                         addPendingItems([{
                             id, source: 'receipt', type: 'expense',
                             amount: total || '', date, merchant, category: cat, person: sug.person,
-                            suggestedBy: r ? (sug.by === 'rule' ? 'rule' : 'ai') : 'none',
+                            suggestedBy: r ? (sug.by === 'rule' ? 'rule' : usedAi ? 'ai' : (cat !== 'Διάφορα' ? 'hint' : 'none')) : 'none',
                             note: '', card: (r && r.card_last4) || '', bank: '',
                             items: itemsTxt, raw: '', receipt: receiptPath, receiptLocal: receiptPath ? null : dataUrl,
-                            aiError: aiErr === 'nokey' ? 'Χωρίς Claude API key — συμπλήρωσε χειροκίνητα' : aiErr,
+                            aiError: aiErr,
                             createdAt: Date.now()
                         }]);
-                        if (aiErr === 'nokey') flash('error', 'Βάλε Claude API key στις ⚙️ Ρυθμίσεις για αυτόματη ανάγνωση', 4000);
-                        else if (aiErr) flash('error', 'Η ανάγνωση απέτυχε: ' + aiErr, 4000);
+                        if (aiErr) flash('error', aiErr, 4000);
                         else flash('success', `🧾 Απόδειξη: ${merchant || '—'} €${total ? total.toFixed(2) : '?'} → Εκκρεμή`, 3500);
                     }
                 } catch (err) {
                     flash('error', 'Σφάλμα φωτογραφίας: ' + err.message, 3500);
                 } finally {
                     setScanBusy(false);
+                    setScanMsg('');
                 }
             };
 
@@ -3536,7 +3657,7 @@
                                     Τελευταίος έλεγχος SMS: {smsLastCheck ? new Date(smsLastCheck).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ποτέ'} · αυτόματα κάθε {smsEveryHours} ώρες{!dropboxToken && ' · ⚠️ χρειάζεται σύνδεση Dropbox'}
                                 </div>
 
-                                {scanBusy && <div className="scan-busy">🧾 Διαβάζω την απόδειξη…</div>}
+                                {scanBusy && <div className="scan-busy">🧾 {scanMsg || 'Διαβάζω την απόδειξη…'}</div>}
 
                                 {pending.length === 0 && !scanBusy && (
                                     <div className="empty-state">
@@ -3587,12 +3708,19 @@
                                             </div>
                                             <input type="text" className="pend-note" value={p.note || ''} onChange={e => updatePending(p.id, { note: e.target.value })} placeholder="📝 Σημείωση" />
                                         </div>
-                                        {(p.raw || p.items || p.receipt || p.receiptLocal) && (
+                                        {p.source === 'receipt' && (
+                                            <div className="pend-receipt">
+                                                {(thumbsRef.current[p.id] || p.receiptLocal) && <img src={thumbsRef.current[p.id] || p.receiptLocal} alt="απόδειξη" className="pend-thumb" onClick={() => window.open(thumbsRef.current[p.id] || p.receiptLocal)} />}
+                                                <div style={{ flex: 1, minWidth: 0 }}>
+                                                    <label>🛒 Είδη (διόρθωσε ελεύθερα)</label>
+                                                    <textarea className="pend-items" value={p.items || ''} onChange={e => updatePending(p.id, { items: e.target.value })} placeholder="ένα είδος ανά γραμμή"></textarea>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {(p.raw || p.receipt) && (
                                             <details className="pend-details">
-                                                <summary>{p.raw ? 'Αρχικό SMS' : 'Λεπτομέρειες απόδειξης'}</summary>
+                                                <summary>{p.raw ? 'Αρχικό SMS' : 'Φωτογραφία απόδειξης'}</summary>
                                                 {p.raw && <div className="pend-raw">{p.raw}</div>}
-                                                {p.items && <div className="pend-raw">{p.items}</div>}
-                                                {p.receiptLocal && <img src={p.receiptLocal} alt="απόδειξη" className="pend-img" />}
                                                 {p.receipt && <button className="btn-soft" onClick={() => viewReceipt(p.receipt)}>📎 Προβολή απόδειξης</button>}
                                             </details>
                                         )}
@@ -4744,16 +4872,18 @@
 
                                 {settingsTab === 'ai' && (
                                     <div>
-                                        <label className="lbl">Claude API key (μένει μόνο σε αυτή τη συσκευή)</label>
-                                        <input type="password" value={claudeKey} onChange={e => { setClaudeKey(e.target.value); localStorage.setItem('claude_api_key', e.target.value.trim()); }} placeholder="sk-ant-..." autoComplete="off" />
-                                        <label className="lbl">Μοντέλο</label>
-                                        <select value={claudeModel} onChange={e => { setClaudeModel(e.target.value); localStorage.setItem('claude_model', e.target.value); }}>
-                                            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (προτεινόμενο)</option>
-                                            <option value="claude-haiku-5-5">Claude Haiku 5.5 (φθηνότερο)</option>
-                                            <option value="claude-opus-5-5">Claude Opus 5.5 (ακριβέστερο)</option>
-                                        </select>
-                                        <p className="hint">Το key το βγάζεις από το console.anthropic.com → API Keys. Η φωτογραφία πάει στο Claude μόνο για την ανάγνωση· η απόδειξη αποθηκεύεται στο Dropbox σου.</p>
+                                        <p className="hint">📷 Η ανάγνωση αποδείξεων γίνεται <b>δωρεάν μέσα στο κινητό</b> (ελληνικά + αγγλικά). Την πρώτη φορά κατεβάζει ~5 MB και μετά είναι γρήγορη. Βρίσκει κατάστημα, ημερομηνία, σύνολο και είδη — εσύ διορθώνεις στα Εκκρεμή.</p>
                                         <button className="btn-soft" onClick={() => { setShowSettings(false); scanInputRef.current && scanInputRef.current.click(); }}>🧾 Δοκιμή με απόδειξη</button>
+                                        <details className="howto">
+                                            <summary>Προχωρημένο: ανάγνωση με Claude (προαιρετικό, με χρέωση)</summary>
+                                            <label className="lbl">Claude API key (μένει μόνο σε αυτή τη συσκευή)</label>
+                                            <input type="password" value={claudeKey} onChange={e => { setClaudeKey(e.target.value); localStorage.setItem('claude_api_key', e.target.value.trim()); }} placeholder="κενό = δωρεάν ανάγνωση" autoComplete="off" />
+                                            <label className="lbl">Μοντέλο</label>
+                                            <select value={claudeModel} onChange={e => { setClaudeModel(e.target.value); localStorage.setItem('claude_model', e.target.value); }}>
+                                                <option value="claude-haiku-5-5">Claude Haiku 5.5</option>
+                                                <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+                                            </select>
+                                        </details>
                                     </div>
                                 )}
 
