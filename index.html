@@ -1266,7 +1266,8 @@
             'Διάφορα', 'Επιδιόρθωση Σπιτιού', 'Φόροι Σπιτιού'
         ];
 
-        const INCOME_CATEGORIES = ['Μισθός', 'Δεύτερη Δουλειά', 'Επένδυση', 'Δώρο', 'Άλλο'];
+        const BASE_INCOME_CATEGORIES = ['Μισθός', 'Δεύτερη Δουλειά', 'Επένδυση', 'Δώρο', 'Άλλο'];
+        const NEW_CAT = '__new_cat__';
 
         const PEOPLE = [
             { id: 'dimitris', name: 'Δημήτρης', color: 'dimitris' },
@@ -1280,7 +1281,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.7 · 2026-12-05';
+        const APP_VERSION = 'v2.8 · 2026-12-06';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -1718,7 +1719,27 @@
             };
 
             // Merged list: default categories + user's own custom ones (deduped)
-            const EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...customCategories.filter(c => !DEFAULT_EXPENSE_CATEGORIES.includes(c))];
+            const EXPENSE_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...customCategories.filter(c => !c.startsWith('inc:') && !DEFAULT_EXPENSE_CATEGORIES.includes(c))];
+            const INCOME_CATEGORIES = [...BASE_INCOME_CATEGORIES, ...customCategories.filter(c => c.startsWith('inc:')).map(c => c.slice(4)).filter(c => !BASE_INCOME_CATEGORIES.includes(c))];
+            // "➕ Νέα κατηγορία…" in any dropdown: ask the name, save it (synced), return it
+            const askNewCategory = (type) => {
+                const raw = window.prompt(type === 'income' ? 'Όνομα νέας κατηγορίας εσόδου:' : 'Όνομα νέας κατηγορίας εξόδου:');
+                const name = (raw || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+                if (!name) return null;
+                const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+                const found = list.find(c => c.toLowerCase() === name.toLowerCase());
+                if (found) return found;
+                const key = type === 'income' ? 'inc:' + name : name;
+                setCustomCategories(prev => prev.includes(key) ? prev : [...prev, key]);
+                setMessage({ type: 'success', text: 'Νέα κατηγορία «' + name + '»' });
+                setTimeout(() => setMessage(''), 2000);
+                return name;
+            };
+            const pickCat = (type, value, apply) => {
+                if (value !== NEW_CAT) { apply(value); return; }
+                const n = askNewCategory(type);
+                if (n) apply(n);
+            };
 
             const addCustomCategory = () => {
                 const name = newCatInput.trim();
@@ -3867,7 +3888,8 @@
                                             </div>
                                             <div className="span2">
                                                 <label>Κατηγορία</label>
-                                                <select value={p.category} onChange={e => updatePending(p.id, { category: e.target.value, suggestedBy: 'user' })}>
+                                                <select value={p.category} onChange={e => pickCat(p.type, e.target.value, v => updatePending(p.id, { category: v, suggestedBy: 'user' }))}>
+                                                    <option value={NEW_CAT}>➕ Νέα κατηγορία…</option>
                                                     {(p.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
                                                     {!(p.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).includes(p.category) && <option value={p.category}>{p.category}</option>}
                                                 </select>
@@ -4993,7 +5015,8 @@
                                 <input type="number" inputMode="decimal" value={editItem.amount} onChange={e => setEditItem({ ...editItem, amount: e.target.value })} step="0.01" style={{ marginBottom: '12px' }} />
 
                                 <h3 style={{ marginBottom: '6px' }}>Κατηγορία</h3>
-                                <select value={editItem.category} onChange={e => setEditItem({ ...editItem, category: e.target.value })} style={{ marginBottom: '12px' }}>
+                                <select value={editItem.category} onChange={e => pickCat(editItem.type, e.target.value, v => setEditItem({ ...editItem, category: v }))} style={{ marginBottom: '12px' }}>
+                                    <option value={NEW_CAT}>➕ Νέα κατηγορία…</option>
                                     {(editItem.type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
                                     {/* keep current value even if it's a one-off not in the list */}
                                     {!(editItem.type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).includes(editItem.category) && <option value={editItem.category}>{editItem.category}</option>}
@@ -5138,7 +5161,8 @@
                                         {Object.entries(rules).sort((a, b) => a[0].localeCompare(b[0])).map(([k, r]) => (
                                             <div key={k} className="rule-row">
                                                 <span className="rule-k" title={r.label}>{k}</span>
-                                                <select value={r.category} onChange={e => setRules(prev => ({ ...prev, [k]: { ...r, category: e.target.value } }))}>
+                                                <select value={r.category} onChange={e => pickCat('expense', e.target.value, v => setRules(prev => ({ ...prev, [k]: { ...r, category: v } })))}>
+                                                    <option value={NEW_CAT}>➕ Νέα κατηγορία…</option>
                                                     {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                                                 </select>
                                                 <select value={r.person || 'family'} onChange={e => setRules(prev => ({ ...prev, [k]: { ...r, person: e.target.value } }))}>
@@ -5167,7 +5191,7 @@
                                         <div className="rec-form">
                                             <input type="text" placeholder="Περιγραφή (π.χ. Ενοίκιο)" value={newRec.note} onChange={e => setNewRec({ ...newRec, note: e.target.value })} />
                                             <input type="number" inputMode="decimal" placeholder="€" value={newRec.amount} onChange={e => setNewRec({ ...newRec, amount: e.target.value })} />
-                                            <select value={newRec.category} onChange={e => setNewRec({ ...newRec, category: e.target.value })}>{EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                                            <select value={newRec.category} onChange={e => pickCat('expense', e.target.value, v => setNewRec({ ...newRec, category: v }))}><option value={NEW_CAT}>➕ Νέα κατηγορία…</option>{EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
                                             <select value={newRec.person} onChange={e => setNewRec({ ...newRec, person: e.target.value })}>{PEOPLE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
                                             <input type="number" min="1" max="31" placeholder="Μέρα" value={newRec.day} onChange={e => setNewRec({ ...newRec, day: e.target.value })} />
                                             <button className="btn-ok" onClick={addRecurring}>➕ Προσθήκη</button>
