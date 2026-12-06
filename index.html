@@ -1281,7 +1281,7 @@
         const SUGGESTED_TAGS = ['🛒 Τρόφιμα', '🏥 Υγεία', '🚗 Αυτοκίνητο', '💼 Δουλειά', '🎮 Ψυχαγωγία', '🏠 Σπίτι', '💝 Δώρα', '✈️ Ταξίδια'];
 
         // ===== v2: SMS / RECEIPT / RULES HELPERS (pure functions) =====
-        const APP_VERSION = 'v2.8 · 2026-12-06';
+        const APP_VERSION = 'v2.9 · 2026-12-06';
         const SMS_BANKS = [
             { id: 'boc', name: 'Bank of Cyprus', re: /(bank ?of ?cyprus|\bboc\b|τρ(α|ά)πεζα κ(υ|ύ)πρου|1bank)/i },
             { id: 'eurobank', name: 'Eurobank', re: /eurobank/i },
@@ -2040,21 +2040,23 @@
                 if ((expenses.length + incomes.length) === 0) return; // nothing to back up
 
                 const now = new Date();
-                // Find the most recent Friday 22:00 that has already passed
+                // Daily: first open of each day (cloud task also copies at 20:45)
                 const target = new Date(now);
-                const day = now.getDay(); // 0=Sun ... 5=Fri
-                let daysSinceFri = (day - 5 + 7) % 7;
-                target.setDate(now.getDate() - daysSinceFri);
-                target.setHours(22, 0, 0, 0);
-                if (target > now) target.setDate(target.getDate() - 7); // last Friday 22:00 in the past
+                target.setHours(0, 0, 0, 0);
 
                 const lastBackup = parseInt(localStorage.getItem('last_weekly_backup')) || 0;
                 if (lastBackup >= target.getTime()) return; // already backed up for this window
 
                 try {
-                    await uploadTimestampedBackup(token);
+                    try { await uploadTimestampedBackup(token); }
+                    catch (e) {
+                        if (e.message !== 'unauthorized') throw e;
+                        const t2 = await refreshDropboxToken();
+                        if (!t2) throw e;
+                        await uploadTimestampedBackup(t2);
+                    }
                     localStorage.setItem('last_weekly_backup', String(Date.now()));
-                    setMessage({ type: 'success', text: '🗂️ Εβδομαδιαίο backup αποθηκεύτηκε στο Dropbox!' });
+                    setMessage({ type: 'success', text: '🗂️ Ημερήσιο backup αποθηκεύτηκε στο Dropbox' });
                     setTimeout(() => setMessage(''), 3500);
                 } catch (e) {
                     console.error('Weekly backup failed:', e);
